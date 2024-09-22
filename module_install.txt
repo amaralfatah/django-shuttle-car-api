@@ -1,7 +1,6 @@
-pip install mysql-connector-python
-
-python -m pip install djangorestframework
-
-python -m pip install Django
-
-pip install --upgrade djangorestframework-simplejwt
+django
+mysql-connector-python
+djangorestframework-simplejwt
+django-environ
+python-dotenv
+pyotp
