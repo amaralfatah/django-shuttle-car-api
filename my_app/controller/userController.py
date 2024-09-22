@@ -1,0 +1,215 @@
+from django.http import JsonResponse
+from django.views import View
+from django.db import connection
+from django.contrib.auth.hashers import make_password
+from django.views.decorators.csrf import csrf_exempt
+from django.utils.decorators import method_decorator
+from django.contrib.auth.hashers import check_password
+import json
+from my_app.helper.generateUuid import Uuid
+from my_app.jwt.secretToken import JWTAuth
+from my_app.jwt.middleware import jwtRequired
+from django.contrib.auth.decorators import user_passes_test
+
+@method_decorator(csrf_exempt, name='dispatch')
+class UserController(View):
+     #register
+     @staticmethod
+     @csrf_exempt
+     def register(request):
+         if request.method == 'POST':
+             try:
+                 data = json.loads(request.body.decode('utf-8'))
+                 uuid = Uuid.setUuid(request)
+                 office_id = data.get('officeId')
+                 name = data.get('name')
+                 email = data.get('email')
+                 password = make_password(data.get('password')) 
+                 phone = data.get('phone')
+                 images = data.get('images')
+                 status = data.get('status')
+             
+                 with connection.cursor() as cursor:
+                     cursor.execute("INSERT INTO users (uuid, office_id, name, email, password, phone, images, status) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+                                        [str(uuid), office_id, name, email, password, phone, json.dumps(images), status])
+                 return JsonResponse({'message': 'User created successfully!'})
+             except Exception as e:
+                    response = {
+                    'message': 'Error creating user',
+                    'error': str(e)
+              }
+             return JsonResponse(response, status=400)  
+         return JsonResponse({'message': 'Invalid request method'}, status=405)
+
+     #login
+     @staticmethod
+     @csrf_exempt
+     def login(request):
+      if request.method == 'POST':
+         try:
+             data = json.loads(request.body.decode('utf-8'))
+         except json.JSONDecodeError:
+             return JsonResponse({'message': 'Invalid JSON'}, status=400)
+         
+         email = data.get('email')
+         password = data.get('password')
+     
+         if not email or not password:
+             return JsonResponse({'message': 'Email dan password harus diisi'}, status=400)
+     
+         print(f"Email dari request: {email}")
+       
+         with connection.cursor() as cursor:
+             cursor.execute("SELECT id, email, password, status FROM users WHERE email = %s", [email])
+             user = cursor.fetchone()
+         
+             print(f"User dari database: {user}")
+         
+         if user:
+             if check_password(password, user[2]):
+
+                jwt_auth = JWTAuth()
+                tokens = jwt_auth.encode({'id': user[0], 'status' : user[3]})
+        
+                with connection.cursor() as cursor:
+                    cursor.execute("UPDATE users SET token = %s WHERE email = %s", [str(tokens), user[1]])
+   
+                return JsonResponse({
+                     'message': 'Login berhasil',
+                    #  'id' : user[0],
+                     'status': user[3],
+                     'token': str(tokens)
+                 })
+             else:
+                 return JsonResponse({'message': 'Password salah'}, status=400)
+         else:
+             return JsonResponse({'message': 'Email salah'}, status=400)
+      return JsonResponse({'message': 'Invalid request method'}, status=405)
+     
+     #getUser
+     @jwtRequired
+     @staticmethod
+     @csrf_exempt
+     def getUser(request):
+        if request.method == 'GET':
+            try:     
+                with connection.cursor() as cursor:
+                  cursor.execute("SELECT * FROM users")
+                  columns = [col[0] for col in cursor.description]
+                  rows = [dict(zip(columns, row)) for row in cursor.fetchall()]   
+                  data = list(rows)
+                  count = len(data)  
+                return JsonResponse({'status' : 200, 'count' : count, 'response' : data})
+            except Exception as e:
+                response = {
+                    'message': 'Error get user',
+                    'error': str(e)
+            }
+            return JsonResponse(response, status=400)
+        
+        return JsonResponse({'message': 'Invalid request method'}, status=405)
+        
+     #getUserByToken
+     @jwtRequired
+     @staticmethod
+     @csrf_exempt
+     def getUserByToken(request):
+         if request.method == 'GET':
+             try:
+                userId = request.user_id 
+        
+                with connection.cursor() as cursor:
+                       cursor.execute("SELECT * FROM users WHERE id = %s", [userId])
+                       user = cursor.fetchone()
+                       if user:
+                           columns = [col[0] for col in cursor.description]
+                           user_data = dict(zip(columns, user))
+
+                           #hidden id to json 
+                           user_data.pop('id', None)
+
+                           return JsonResponse(user_data)
+                       else:
+                            return JsonResponse({'error': 'User not found'}, status=404)
+             except Exception as e :
+                response = {
+                       'message': 'Error creating user',
+                       'error': str(e)
+                      }
+                return JsonResponse(response, status=400)
+         return JsonResponse({'message': 'Invalid request method'}, status=405)
+
+     @staticmethod
+     @jwtRequired
+     @csrf_exempt
+     def updateProfile(request):
+         if request.method == 'PUT':
+             try:
+                idUser = request.user_id
+
+                data = json.loads(request.body.decode('utf-8'))
+                name = data.get('name')
+                images = data.get('images')
+          
+                with connection.cursor() as cursor:
+                     cursor.execute("UPDATE users SET name = %s, images = %s WHERE id = %s",
+                                    (name, json.dumps(images), idUser))
+                     updated_rows = cursor.rowcount
+    
+                     if updated_rows > 0:
+                         return JsonResponse({'message': 'Profile updated successfully', 'status': 200})
+                     else:
+                        return JsonResponse({'error': 'User not found or no changes made'}, status=404)
+
+             except Exception as e:
+                response = {
+                     'message': 'Error update profile',
+                     'error': str(e)
+                    }
+                return JsonResponse(response, status=400)
+     
+     @jwtRequired
+     @staticmethod
+     @csrf_exempt 
+     def deleteUserByUuid(request):
+          if request.method == 'DELETE':
+              try:
+                  userId = request.user_id 
+                  with connection.cursor() as cursor:
+                      cursor.execute("DELETE FROM users WHERE id = %s", [userId])
+                      return JsonResponse({'message' : 'succes delete users', 'status': 200})
+              except Exception as e:
+                  response = {
+                   'message': 'id tidak ada',
+                   'error': str(e)
+                  }
+                  return JsonResponse(response, status=400)
+              
+    #   logout 
+     @jwtRequired
+    #  @staticmethod
+     @csrf_exempt  
+     def logOutUser(request):
+         if request.method == 'POST':
+             try:
+                 userId = request.user_id 
+     
+                 if userId is None:
+                     return JsonResponse({'message': 'User tidak terautentikasi'}, status=401)
+     
+                 tokens = None  
+     
+                 print(f"ini adalah id anda : {userId}")
+     
+                 with connection.cursor() as cursor:
+                     cursor.execute("UPDATE users SET token = %s WHERE id = %s", [str(tokens), userId])
+     
+                 return JsonResponse({'message': 'Logout Successfully', 'status': 200})
+             except Exception as e:
+                 response = {
+                     'message': 'Terjadi kesalahan',
+                     'error': str(e)
+                 }
+                 return JsonResponse(response, status=400)
+         else:
+             return JsonResponse({'message': 'Metode permintaan tidak valid'}, status=405)

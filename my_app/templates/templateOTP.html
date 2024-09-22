@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Verification</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 600px;
+            margin: 50px auto;
+            background-color: #ffffff;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        .header {
+            text-align: center;
+            padding: 20px 0;
+            background-color: #ff0000;
+        }
+        .header img {
+            width: 50px;
+        }
+        .content {
+            text-align: center;
+            padding: 20px;
+        }
+        .content h1, .content p {
+            color: #000000;
+        }
+        .button {
+            display: inline-block;
+            padding: 15px 25px;
+            margin-top: 20px;
+            background-color: #ff0000;
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+        }
+        .button:hover {
+            background-color: #cc0000;
+            transform: translateY(-5px);
+        }
+        .footer {
+            text-align: center;
+            padding: 20px;
+            background-color: #ff0000;
+        }
+        .footer a {
+            background-color: #ff0000;
+            text-decoration: none;
+            margin: 0 10px;
+        }
+        .footer p {
+            color: #000000;
+            margin: 10px 0 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <img src="https://cdn-icons-png.flaticon.com/512/281/281769.png" alt="Company Logo">
+        </div>
+        <div class="content">
+            <h1>Email Verification</h1>
+            <p>Hi ${first_name},</p>
+            <p>You're almost set to start enjoying ${company_name}. Simply click the link below to verify your email address and get started. The link expires in 48 hours.</p>
+            <a href="#" class="button">Verify my email address</a>
+        </div>
+        <div class="footer">
+            <div>
+                <a href="#"><img src="https://p7.hiclipart.com/preview/406/221/183/facebook-logo-social-media-computer-icons-icon-facebook-drawing.jpg" alt="Facebook" width="30"></a>
+                <a href="#"><img src="https://png.pngtree.com/element_our/sm/20180626/sm_5b321c9cb2d25.jpg" alt="Snapchat" width="30"></a>
+                <a href="#"><img src="https://cdn-icons-png.flaticon.com/512/174/174857.png" alt="LinkedIn" width="30"></a>
+                <a href="#"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Instagram_icon.png/1200px-Instagram_icon.png" alt="Instagram" width="30"></a>
+            </div>
+            <p>800 Broadway Suit 1500 New York, NY 000423, USA</p>
+            <p><a href="#">Privacy Policy</a> | <a href="#">Contact Details</a></p>
+        </div>
+    </div>
+</body>
+</html>

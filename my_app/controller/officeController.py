@@ -1,0 +1,97 @@
+from django.http import JsonResponse
+from django.views import View
+from django.db import connection
+from django.views.decorators.csrf import csrf_exempt
+import json
+from my_app.helper.generateUuid import Uuid
+from my_app.jwt.middleware import jwtRequired
+
+class OfficeController(View):
+    # @jwtRequired
+    @staticmethod
+    @csrf_exempt
+    def addOffice(request):
+        if request.method == 'POST':
+            try:
+                data = json.loads(request.body.decode('utf-8'))
+                uuid = Uuid.setUuid(request)
+                name = data.get('name')
+                latitude = data.get('latitude')
+                longitude = data.get('longitude')
+
+                with connection.cursor() as cursor:
+                    cursor.execute("INSERT INTO offices (uuid, name, latitude, longitude) VALUES (%s, %s, %s, %s)",
+                                   [str(uuid), name, latitude, longitude])
+
+                return JsonResponse({'message': 'Office created successfully'})
+
+            except Exception as e:
+                response = {
+                    'message': 'Error adding office',
+                    'error': str(e)
+                }
+                return JsonResponse(response, status=400)
+
+        else:
+            return JsonResponse({'message': 'Invalid request method'}, status=405)
+         
+    # @jwtRequired       
+    @staticmethod
+    @csrf_exempt      
+    def getOffice(request):
+        if request.method == 'GET':
+            try:
+                with connection.cursor() as cursor:
+                    cursor.execute("SELECT * FROM offices")
+                    columns = [col[0] for col in cursor.description]
+                    rows = [dict(zip(columns, row)) for row in cursor.fetchall()]
+
+                    return JsonResponse(list(rows), safe=False)
+            except Exception as e:
+               response = {
+                 'message': 'Error get office',
+                 'error': str(e)
+                }
+               return JsonResponse(response, status = 400)   
+            
+    # @jwtRequired
+    @staticmethod
+    @csrf_exempt
+    def updateOffice(request,uuid):
+        if request.method == 'PUT':
+            try:
+
+                data = json.loads(request.body.decode('utf-8'))
+                name = data.get('name')
+                latitude = data.get('latitude')
+                longitude = data.get('longitude')
+
+                with connection.cursor() as cursor:
+                    cursor.execute("UPDATE offices SET name = %s, latitude = %s, longitude = %s WHERE uuid = %s",
+                                   [name, latitude, longitude, uuid])
+
+                return JsonResponse({'message': 'Office created successfully!'})
+            except Exception as e:
+                response = {
+                    'message': 'Error updating office',
+                    'error': str(e)
+                }
+                return JsonResponse(response, status=400)
+        else:
+            return JsonResponse({'message': 'Invalid request method'}, status=405)
+   
+    # @jwtRequired  
+    @staticmethod
+    @csrf_exempt
+    def deleteOffice(request, uuid):
+        if request.method == 'DELETE':
+            try:
+             with connection.cursor() as cursor:
+                cursor.execute("DELETE FROM offices WHERE uuid = %s", [uuid])
+                return JsonResponse({'message' : 'succes delete office', 'status': 200})
+            except Exception as e:
+                response = {
+                       'message': 'id tidak ada',
+                       'error': str(e)
+                      }
+                return JsonResponse(response, status=400)
