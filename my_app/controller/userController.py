@@ -9,7 +9,8 @@ import json
 from my_app.helper.generateUuid import Uuid
 from my_app.jwt.secretToken import JWTAuth
 from my_app.jwt.middleware import jwtRequired
-from my_app.jwt.blacklist_token import BlacklistToken 
+from my_app.jwt.blacklist_token import BlacklistToken
+from my_app.helper.uploadPhoto import save_photo
 
 @method_decorator(csrf_exempt, name='dispatch')
 class UserController(View):
@@ -116,8 +117,16 @@ class UserController(View):
                     data = list(rows)
                     count = len(data)
 
+                    # Ambil total jumlah penggun    a
+                    cursor.execute("SELECT COUNT(*) FROM users")
+                    total_count = cursor.fetchone()[0]
+
     
-                return JsonResponse({'status' : 200, 'count' : count, 'data' : data})
+                return JsonResponse({
+                    'status' : 200,
+                    'count' : count,
+                    'totalCount' : total_count,
+                    'data' : data})
             except Exception as e:
                 response = {
                     'message': 'Error get user',
@@ -157,21 +166,28 @@ class UserController(View):
                 return JsonResponse(response, status=400)
          return JsonResponse({'message': 'Invalid request method'}, status=405)
 
-     @staticmethod
+    # update profile
      @jwtRequired
+     @staticmethod
      @csrf_exempt
      def updateProfile(request):
          if request.method == 'PUT':
              try:
                 idUser = request.user_id
 
-                data = json.loads(request.body.decode('utf-8'))
-                name = data.get('name')
-                images = data.get('images')
-          
+
+                name = request.POST.get('name')
+
+                if 'photo' in request.FILES:
+                  photo_file = request.FILES['photo']
+
+                  photo_to_save = save_photo(photo_file)
+                else:
+                  photo_to_save = None 
+            
                 with connection.cursor() as cursor:
-                     cursor.execute("UPDATE users SET name = %s, images = %s WHERE id = %s",
-                                    (name, json.dumps(images), idUser))
+                     cursor.execute("UPDATE users SET name = %s, photo = %s WHERE id = %s",
+                                    (name, photo_to_save, idUser))
                      updated_rows = cursor.rowcount
     
                      if updated_rows > 0:
