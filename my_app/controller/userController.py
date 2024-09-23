@@ -99,14 +99,25 @@ class UserController(View):
                 
                 if request.status_user != 'admin':
                     return JsonResponse({'warning': 'maaf kamu tidak memimiki akses karena ini khusus admin'}, status=403)
+
+                page = int(request.GET.get('page', 1))
+                # limit = int(request.GET.get('limit', 10)) 
+                limit = 10
+
+                offset = (page - 1) * limit
+
+                if page <= 0:
+                   return JsonResponse({'status': 404, 'message': 'Page tidak ada'}, status=404)
     
                 with connection.cursor() as cursor:
-                  cursor.execute("SELECT * FROM users")
-                  columns = [col[0] for col in cursor.description]
-                  rows = [dict(zip(columns, row)) for row in cursor.fetchall()]   
-                  data = list(rows)
-                  count = len(data)  
-                return JsonResponse({'status' : 200, 'count' : count, 'response' : data})
+                    cursor.execute(f"SELECT * FROM users ORDER BY id ASC LIMIT {limit} OFFSET {offset}")
+                    columns = [col[0] for col in cursor.description]
+                    rows = [dict(zip(columns, row)) for row in cursor.fetchall()]
+                    data = list(rows)
+                    count = len(data)
+
+    
+                return JsonResponse({'status' : 200, 'count' : count, 'data' : data})
             except Exception as e:
                 response = {
                     'message': 'Error get user',

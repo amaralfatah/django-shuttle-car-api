@@ -114,12 +114,14 @@ class DriversController(View):
               cursor.execute("SELECT * FROM drivers")
               columns = [col[0] for col in cursor.description]
               rows = [dict(zip(columns, row)) for row in cursor.fetchall()]     
-
+              data = list(rows)
+              count = len(data) 
+              
               #hidden id to json 
             for row in rows:
                 row.pop('id', None)
                 
-            return JsonResponse(list(rows), safe=False)
+            return JsonResponse({'status' : 200, 'count' : count, 'data' : data})
           except Exception as e:
                response = {
                  'message': 'Error get dirver',
