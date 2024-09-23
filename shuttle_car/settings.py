@@ -77,7 +77,7 @@ MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
-    # 'django.middleware.csrf.CsrfViewMiddleware',
+    'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
@@ -118,6 +118,15 @@ DATABASES = {
         'NAME': 'shuttle_car',  
         'USER': 'root',      
         'PASSWORD': '5431sabi',   
+        'HOST': 'localhost',   
+        'PORT': '3306',           
+    },
+
+    'default': {
+        'ENGINE': 'mysql.connector.django',
+        'NAME': 'shuttle_car_db',  
+        'USER': 'root',      
+        'PASSWORD': '',   
         'HOST': 'localhost',   
         'PORT': '3306',           
     }
