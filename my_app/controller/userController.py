@@ -67,7 +67,6 @@ class UserController(View):
          
          if user:
              if check_password(password, user[2]):
-
                 jwt_auth = JWTAuth()
                 tokens = jwt_auth.encode({'id': user[0], 'status' : user[3]})
         
@@ -76,7 +75,6 @@ class UserController(View):
    
                 return JsonResponse({
                      'message': 'Login berhasil',
-                    #  'id' : user[0],
                      'status': user[3],
                      'token': str(tokens)
                  })
@@ -101,7 +99,7 @@ class UserController(View):
                     is_blacklisted = cursor.fetchone()[0] > 0
     
                 if is_blacklisted:
-                  return JsonResponse({'error': 400, 'message': 'Token sudah di blacklist'}, status=400)
+                  return JsonResponse({'error': 401, 'message': 'Not Authiotization'}, status=400)
                 
 
                 with connection.cursor() as cursor:
@@ -141,7 +139,7 @@ class UserController(View):
 
                            return JsonResponse(user_data)
                        else:
-                            return JsonResponse({'error': 'User not found'}, status=404)
+                        return JsonResponse({'error': 401, 'message': 'Not Authorization'}, status=401) 
              except Exception as e :
                 response = {
                        'message': 'Error creating user',
