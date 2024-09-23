@@ -209,14 +209,20 @@ class UserController(View):
                  print(f"ini adalah id anda : {userId}")
 
                  with connection.cursor() as cursor:
-                    #  if userId: 
-                    #       cursor.execute("""
-                    #     UPDATE blacklist_token 
-                    #     SET id_user = %s, token = %s,
-                    #     WHERE id_user = %s
-                    #    """, [userId, token])
-                    #       message = 'User updated successfully!'
-                    #  else:
+                         
+                     cursor.execute("""
+                         SELECT COUNT(*) FROM blacklist_token WHERE id_user = %s
+                        """, [userId])
+                     count = cursor.fetchone()[0]
+
+                     if count > 0: 
+                          cursor.execute("""
+                        UPDATE blacklist_token 
+                        SET token = %s
+                        WHERE id_user = %s
+                       """, [token, userId])
+                          message = 'User updated successfully!'
+                     else:
                          cursor.execute("""
                         INSERT INTO blacklist_token (id_user, token) 
                         VALUES (%s, %s)
