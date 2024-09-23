@@ -92,7 +92,18 @@ class UserController(View):
      @csrf_exempt
      def getUser(request):
         if request.method == 'GET':
-            try:     
+            try:    
+                token = request.token
+
+                # Cek token blacklist
+                with connection.cursor() as cursor:
+                    cursor.execute("SELECT COUNT(*) FROM blacklist_token WHERE token = %s", [token])
+                    is_blacklisted = cursor.fetchone()[0] > 0
+    
+                if is_blacklisted:
+                  return JsonResponse({'error': 400, 'message': 'Token sudah di blacklist'}, status=400)
+                
+
                 with connection.cursor() as cursor:
                   cursor.execute("SELECT * FROM users")
                   columns = [col[0] for col in cursor.description]
@@ -116,10 +127,10 @@ class UserController(View):
      def getUserByToken(request):
          if request.method == 'GET':
              try:
-                userId = request.user_id 
+                token = request.token
         
                 with connection.cursor() as cursor:
-                       cursor.execute("SELECT * FROM users WHERE id = %s", [userId])
+                       cursor.execute("SELECT * FROM users WHERE token = %s", [token])
                        user = cursor.fetchone()
                        if user:
                            columns = [col[0] for col in cursor.description]
@@ -187,22 +198,37 @@ class UserController(View):
               
     #   logout 
      @jwtRequired
-    #  @staticmethod
      @csrf_exempt  
      def logOutUser(request):
          if request.method == 'POST':
              try:
-                 userId = request.user_id 
-     
-                 if userId is None:
-                     return JsonResponse({'message': 'User tidak terautentikasi'}, status=401)
-     
-                 tokens = None  
-     
+                 token = request.token
+                 userId = request.user_id
+
+                 if not token:
+                        return JsonResponse({'error': 'Token is missing'}, status=400)
+                    
                  print(f"ini adalah id anda : {userId}")
+
+                 with connection.cursor() as cursor:
+                    #  if userId: 
+                    #       cursor.execute("""
+                    #     UPDATE blacklist_token 
+                    #     SET id_user = %s, token = %s,
+                    #     WHERE id_user = %s
+                    #    """, [userId, token])
+                    #       message = 'User updated successfully!'
+                    #  else:
+                         cursor.execute("""
+                        INSERT INTO blacklist_token (id_user, token) 
+                        VALUES (%s, %s)
+                        """, [userId, token])
+                         message = 'User created successfully!'
+
+                 print(message)
      
                  with connection.cursor() as cursor:
-                     cursor.execute("UPDATE users SET token = %s WHERE id = %s", [str(tokens), userId])
+                     cursor.execute("UPDATE users SET token = NULL WHERE id = %s", [userId])
      
                  return JsonResponse({'message': 'Logout Successfully', 'status': 200})
              except Exception as e:

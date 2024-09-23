@@ -5,12 +5,8 @@ from django.db import connection
 from functools import wraps
 from my_app.jwt.secretToken import JWTAuth
 from django.http import JsonResponse
-import jwt
-import time
-import uuid
 
 def jwtRequired(fn):
-
     @wraps(fn)
     def wrapper(request, *args, **kwargs):
         token = request.headers.get('Authorization')
@@ -26,6 +22,7 @@ def jwtRequired(fn):
 
             request.user_id = decoded['id']
             request.status_user = decoded['status']
+            request.token = token[1] 
 
             print(f"User ID: {decoded['id']}, Status: {decoded['status']}")
            

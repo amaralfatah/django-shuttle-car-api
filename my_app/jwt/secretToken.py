@@ -20,11 +20,10 @@ class JWTAuth:
         self.secret = env('JWT_SECRET')
 
     def encode(self, payload, exp_duration=3600):
-        # Tambahkan klaim `iat` dan `jti` untuk keunikan token
         payload.update({
-            'iat': time.time(),            # Issued at time (waktu saat token dibuat)
-            'jti': str(uuid.uuid4()),      # JWT ID yang unik setiap kali token dibuat
-            'exp': time.time() + exp_duration  # Expiry time (1 jam, default 3600 detik)
+            'iat': time.time(),
+            'jti': str(uuid.uuid4()),      
+            # 'exp': time.time() + exp_duration
         })
         return jwt.encode(payload, self.secret, algorithm='HS256')
 
