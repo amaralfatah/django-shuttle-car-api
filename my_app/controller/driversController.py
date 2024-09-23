@@ -19,7 +19,6 @@ class DriversController(View):
     def addDrivers(request):
        if request.method == 'POST':
            try:
-              
               token = request.token
               
               responseBlackListToken = BlacklistToken.check_and_handle_blacklisted_token(token)
@@ -28,7 +27,6 @@ class DriversController(View):
               
               if request.status_user != 'admin':
                   return JsonResponse({'warning': 'maaf kamu tidak memimiki akses karena ini khusus admin'}, status=403)
-             
              
               data = json.loads(request.body.decode('utf-8'))
               uuid = Uuid.setUuid(request)
@@ -41,7 +39,7 @@ class DriversController(View):
               photos = data.get('photos')
            
               with connection.cursor() as cursor:
-                  cursor.execute("INSERT INTO drivers (uuid, nik, full_name, email, password, phone, birth_date, photos) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+                  cursor.execute("INSERT INTO drivers (uuid, nik, full_name, email, password, phone, jenis_kelamin, birth_date, photos) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
                                  [str(uuid), nik, fullName, email, password, phone, birthDate, json.dumps(photos)])
               return JsonResponse({'message' : 'Drivers created succesfully'})
            
@@ -115,7 +113,12 @@ class DriversController(View):
             with connection.cursor() as cursor:
               cursor.execute("SELECT * FROM drivers")
               columns = [col[0] for col in cursor.description]
-              rows = [dict(zip(columns, row)) for row in cursor.fetchall()]      
+              rows = [dict(zip(columns, row)) for row in cursor.fetchall()]     
+
+              #hidden id to json 
+            for row in rows:
+                row.pop('id', None)
+                
             return JsonResponse(list(rows), safe=False)
           except Exception as e:
                response = {
