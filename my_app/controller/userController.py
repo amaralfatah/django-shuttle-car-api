@@ -9,7 +9,7 @@ import json
 from my_app.helper.generateUuid import Uuid
 from my_app.jwt.secretToken import JWTAuth
 from my_app.jwt.middleware import jwtRequired
-from django.contrib.auth.decorators import user_passes_test
+from my_app.jwt.blacklist_token import BlacklistToken 
 
 @method_decorator(csrf_exempt, name='dispatch')
 class UserController(View):
@@ -93,15 +93,13 @@ class UserController(View):
             try:    
                 token = request.token
 
-                # Cek token blacklist
-                with connection.cursor() as cursor:
-                    cursor.execute("SELECT COUNT(*) FROM blacklist_token WHERE token = %s", [token])
-                    is_blacklisted = cursor.fetchone()[0] > 0
-    
-                if is_blacklisted:
-                  return JsonResponse({'error': 401, 'message': 'Not Authiotization'}, status=400)
+                responseBlackListToken = BlacklistToken.check_and_handle_blacklisted_token(token)
+                if responseBlackListToken:
+                    return responseBlackListToken
                 
-
+                if request.status_user != 'admin':
+                    return JsonResponse({'warning': 'maaf kamu tidak memimiki akses karena ini khusus admin'}, status=403)
+    
                 with connection.cursor() as cursor:
                   cursor.execute("SELECT * FROM users")
                   columns = [col[0] for col in cursor.description]

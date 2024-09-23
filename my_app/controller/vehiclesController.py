@@ -6,14 +6,22 @@ from datetime import datetime
 import json
 from my_app.jwt.middleware import jwtRequired
 from my_app.helper.generateUuid import Uuid
+from my_app.jwt.blacklist_token import BlacklistToken
 
 class VehiclesController(View):
-    # @jwtRequired
+    @jwtRequired
     @staticmethod
     @csrf_exempt
     def addVehicles(request):
         if request.method == 'POST':
             try:
+
+                token = request.token
+
+                responseBlackListToken = BlacklistToken.check_and_handle_blacklisted_token(token)
+                if responseBlackListToken:
+                    return responseBlackListToken
+                
                 data = json.loads(request.body.decode('utf-8'))
                 uuid = Uuid.setUuid(request)
                 name = data.get('name')
@@ -38,12 +46,18 @@ class VehiclesController(View):
         
         return JsonResponse({'message': 'Invalid request method'}, status=405)
     
-    # @jwtRequired
+    @jwtRequired
     @staticmethod
     @csrf_exempt
     def getVehicles(request):
         if request.method == 'GET':
             try:
+                token = request.token
+
+                responseBlackListToken = BlacklistToken.check_and_handle_blacklisted_token(token)
+                if responseBlackListToken:
+                    return responseBlackListToken
+                                
                 with connection.cursor() as cursor:
                     cursor.execute('SELECT * FROM vehicles')
                     columns = [col[0] for col in cursor.description]
@@ -61,13 +75,18 @@ class VehiclesController(View):
         return JsonResponse({'message': 'Invalid request method'}, status=405)
     
     #delete vehicles
-    # @jwtRequired
+    @jwtRequired
     @staticmethod
     @csrf_exempt
     def deleteVehiclesByUuid(request, uuid):
         if request.method == 'DELETE':
            try:
-              id
+              
+              token = request.token  
+              responseBlackListToken = BlacklistToken.check_and_handle_blacklisted_token(token)
+              if responseBlackListToken:
+                  return responseBlackListToken
+              
               with connection.cursor() as cursor:
                   cursor.execute("DELETE FROM vehicles WHERE uuid = %s", [uuid])
                   return JsonResponse({'message' : 'succes delete trip', 'status': 200})

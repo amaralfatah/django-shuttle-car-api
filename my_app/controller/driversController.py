@@ -9,15 +9,27 @@ from my_app.helper.generateUuid import Uuid
 from django.contrib.auth.hashers import check_password
 from my_app.jwt.secretToken import JWTAuth
 from django.http import HttpResponseForbidden, JsonResponse
+from my_app.jwt.blacklist_token import BlacklistToken 
 
 @method_decorator(csrf_exempt, name='dispatch')
 class DriversController(View):
-    # @jwtRequired  
+    @jwtRequired  
     @staticmethod
     @csrf_exempt
     def addDrivers(request):
        if request.method == 'POST':
            try:
+              
+              token = request.token
+              
+              responseBlackListToken = BlacklistToken.check_and_handle_blacklisted_token(token)
+              if responseBlackListToken:
+                  return responseBlackListToken
+              
+              if request.status_user != 'admin':
+                  return JsonResponse({'warning': 'maaf kamu tidak memimiki akses karena ini khusus admin'}, status=403)
+             
+             
               data = json.loads(request.body.decode('utf-8'))
               uuid = Uuid.setUuid(request)
               nik = data.get('nik')
@@ -91,6 +103,12 @@ class DriversController(View):
     def getDrivers(request):
       if request.method == 'GET':
           try:
+            token = request.token
+
+            responseBlackListToken = BlacklistToken.check_and_handle_blacklisted_token(token)
+            if responseBlackListToken:
+              return responseBlackListToken
+
             if request.status_user != 'admin':
               return JsonResponse({'warning': 'maaf kamu tidak memimiki akses karena ini khusus admin'}, status=403)
     
@@ -111,10 +129,11 @@ class DriversController(View):
     @csrf_exempt
     def getDriversByToken(request):
      
-        idUser = request.user_id
+        # idUser = request.user_id
+        token = request.token
 
         with connection.cursor() as cursor:
-             cursor.execute("SELECT * FROM drivers WHERE id = %s", [idUser])
+             cursor.execute("SELECT * FROM drivers WHERE token = %s", [token])
              user = cursor.fetchone()
              if user:
                  columns = [col[0] for col in cursor.description]
@@ -136,10 +155,17 @@ class DriversController(View):
            try:
               # realtime how setmiddleware token get id automation
               userId = request.user_id 
+              token = request.token
+
+              responseBlackListToken = BlacklistToken.check_and_handle_blacklisted_token(token)
+              if responseBlackListToken:
+                  return responseBlackListToken
+              
 
               with connection.cursor() as cursor:
                   cursor.execute("DELETE FROM drivers WHERE id = %s", [userId])
                   return JsonResponse({'message' : 'succes delete users', 'status': 200})
+              
            except Exception as e:
                 response = {
                  'message': 'uuid tidak ada',

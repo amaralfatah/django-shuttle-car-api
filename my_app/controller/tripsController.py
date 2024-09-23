@@ -6,14 +6,21 @@ import json
 from datetime import datetime
 from my_app.jwt.middleware import jwtRequired
 from my_app.helper.generateUuid import Uuid
+from my_app.jwt.blacklist_token import BlacklistToken 
 
 class TripsController(View):
-    # @jwtRequired
+    @jwtRequired
     @staticmethod
     @csrf_exempt
     def addTrips(request):
         if request.method == 'POST':
             try:
+                token = request.token
+
+                responseBlackListToken = BlacklistToken.check_and_handle_blacklisted_token(token)
+                if responseBlackListToken:
+                   return responseBlackListToken
+                
                 data = json.loads(request.body.decode('utf-8'))
                 uuid = Uuid.setUuid(request)
                 vehicle_id = data.get('vehicleId')
@@ -40,82 +47,119 @@ class TripsController(View):
             return JsonResponse(response, status=400)
         return JsonResponse({'message': 'Invalid request method'}, status=405)
 
-    #get trips
-    # @jwtRequired
+    # Get trips
+    @jwtRequired
     @staticmethod
     @csrf_exempt
     def getTrips(request):
-      if request.method == 'GET':
+        if request.method == 'GET':
             try:
-                with connection.cursor() as cursor:
-                 cursor.execute("""
-                        SELECT 
-                          vehicles.name, vehicles.type, vehicles.plate, vehicles.latitude, vehicles.latitude, vehicles.longitude, vehicles.last_seen, vehicles.status,
-                          drivers.nik, drivers.full_name, drivers.email, drivers.password, drivers.birth_date, drivers.photos, drivers.token,
-                          date, origin_name, origin_lat, origin_long, dest_name, dest_lat, dest_long 
-                         FROM 
-                             trips
-                         INNER JOIN 
-                             vehicles ON trips.vehicle_id = vehicles.id
-                         INNER JOIN 
-                             drivers ON trips.driver_id = drivers.id
-                                """)
-                 columns = [col[0] for col in cursor.description]
-                 rows = [dict(zip(columns, row)) for row in cursor.fetchall()]      
-             
-                 count = len(rows)
-                 trips = []
-                 for row in rows:
-                      trip = {
-                          'vehicles': {
-                          'uuid': row['uuid'],
-                          'name': row['name'],
-                          'type': row['type'],
-                          'plate': row['plate'],
-                          'latitude': row['latitude'],
-                          'longitude': row['longitude'],
-                          'last_seen': row['last_seen'],
-                          'status': row['status'],
-                                     },
-                          'drivers': {
-                          'nik': row['nik'],
-                          'full_name': row['full_name'],
-                          'email': row['email'],
-                          'password': row['password'],
-                          'birth_date': row['date'],
-                          'photos': row['photos'],
-                          'token': row['token'],
-                                     },
-                          'date': row['date'],
-                          'origin_name': row['origin_name'],
-                          'origin_lat': row['origin_lat'],
-                          'origin_long': row['origin_long'],
-                          'dest_name': row['dest_name'],
-                          'dest_lat': row['dest_lat'],
-                          'dest_long': row['dest_long'],
-                      }
-                      
-                      trips.append(trip)
-                      return JsonResponse({
-                            'status' : 200,
-                            'count' : count, 
-                            'response' : trips
-                            })
-            except Exception as e :
-                response = {
-                    'message': 'Error creating trip',
-                    'error': str(e)
-            }
-            return JsonResponse(response, status=400)
-        
-      return JsonResponse({'message': 'Invalid request method'}, status=405)
+                token = request.token
+                
+                responseBlackListToken = BlacklistToken.check_and_handle_blacklisted_token(token)
+                if responseBlackListToken:
+                    return responseBlackListToken
     
+                with connection.cursor() as cursor:
+                    cursor.execute("""
+                        SELECT 
+                            vehicles.uuid AS vehicle_uuid,
+                            vehicles.name, 
+                            vehicles.type, 
+                            vehicles.plate, 
+                            vehicles.latitude, 
+                            vehicles.longitude, 
+                            vehicles.last_seen, 
+                            vehicles.status,
+                            drivers.uuid AS drivers_uuid, 
+                            drivers.nik, 
+                            drivers.full_name, 
+                            drivers.email, 
+                            drivers.password, 
+                            drivers.birth_date, 
+                            drivers.photos, 
+                            drivers.token,
+                            trips.uuid AS trip_uuid,
+                            trips.date, 
+                            trips.origin_name, 
+                            trips.origin_lat, 
+                            trips.origin_long, 
+                            trips.dest_name, 
+                            trips.dest_lat, 
+                            trips.dest_long 
+                        FROM 
+                            trips
+                        INNER JOIN 
+                            vehicles ON trips.vehicle_id = vehicles.id
+                        INNER JOIN 
+                            drivers ON trips.driver_id = drivers.id
+                    """)
+    
+                    columns = [col[0] for col in cursor.description]
+                    rows = [dict(zip(columns, row)) for row in cursor.fetchall()]
+                    
+                    trips = []
+                    for row in rows:
+                        trip = {
+                            'uuid': row['trip_uuid'],
+                            'date': row['date'],
+                            'origin_name': row['origin_name'],
+                            'origin_lat': row['origin_lat'],
+                            'origin_long': row['origin_long'],
+                            'dest_name': row['dest_name'],
+                            'dest_lat': row['dest_lat'],
+                            'dest_long': row['dest_long'],
+                            'vehicles': {
+                                'uuid': row['vehicle_uuid'],
+                                'name': row['name'],
+                                'type': row['type'],
+                                'plate': row['plate'],
+                                'latitude': row['latitude'],
+                                'longitude': row['longitude'],
+                                'last_seen': row['last_seen'],
+                                'status': row['status'],
+                            },
+                            'drivers': {
+                                'uuid': row['drivers_uuid'],
+                                'nik': row['nik'],
+                                'full_name': row['full_name'],
+                                'email': row['email'],
+                                'password': row['password'],
+                                'birth_date': row['birth_date'],
+                                'photos': row['photos'],
+                                'token': row['token'],
+                            },
+                        }
+                        
+                        trips.append(trip)
+    
+                    return JsonResponse({
+                        'status': 200,
+                        'count': len(trips),
+                        'response': trips
+                    })
+            except Exception as e:
+                response = {
+                    'message': 'Error fetching trips',
+                    'error': str(e)
+                }
+                return JsonResponse(response, status=400)
+        
+        return JsonResponse({'message': 'Invalid request method'}, status=405)
+
     #delete trips
-    # @jwtRequired
+    @jwtRequired
     @staticmethod
     @csrf_exempt
     def deleteTripsByUuid(request, uuid):
         if request.method == 'DELETE':
+           
+           token = request.token
+              
+           responseBlackListToken = BlacklistToken.check_and_handle_blacklisted_token(token)
+           if responseBlackListToken:
+               return responseBlackListToken
+            
            try:
               with connection.cursor() as cursor:
                   cursor.execute("DELETE FROM trips WHERE uuid = %s", [uuid])
