@@ -37,6 +37,13 @@ CORS_ALLOWED_ORIGINS = [
     'http://127.0.0.1:3000'
 ]
 
+# Ensure that Authorization header is allowed
+CORS_ALLOW_HEADERS = [
+    'authorization',
+    'content-type',
+    'x-csrftoken',
+]
+
 # Application definition
 
 INSTALLED_APPS = [
@@ -101,8 +108,6 @@ TEMPLATES = [
 
 
 WSGI_APPLICATION = 'shuttle_car.wsgi.application'
-
-
 
 # Database
 # https://docs.djangoproject.com/en/5.0/ref/settings/#databases

@@ -139,7 +139,7 @@ class UserController(View):
 
                            return JsonResponse(user_data)
                        else:
-                        return JsonResponse({'error': 401, 'message': 'Not Authorization'}, status=401) 
+                           return JsonResponse({'error': 401, 'message': 'Not Authorization'}, status=401) 
              except Exception as e :
                 response = {
                        'message': 'Error creating user',
@@ -168,7 +168,7 @@ class UserController(View):
                      if updated_rows > 0:
                          return JsonResponse({'message': 'Profile updated successfully', 'status': 200})
                      else:
-                        return JsonResponse({'error': 'User not found or no changes made'}, status=404)
+                         return JsonResponse({'error': 'User not found or no changes made'}, status=404)
 
              except Exception as e:
                 response = {
