@@ -27,12 +27,11 @@ class UserController(View):
                  email = data.get('email')
                  password = make_password(data.get('password')) 
                  phone = data.get('phone')
-                 images = data.get('images')
                  status = data.get('status')
              
                  with connection.cursor() as cursor:
-                     cursor.execute("INSERT INTO users (uuid, office_id, name, email, password, phone, images, status) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
-                                        [str(uuid), office_id, name, email, password, phone, json.dumps(images), status])
+                     cursor.execute("INSERT INTO users (uuid, office_id, name, email, password, phone, status) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+                                        [str(uuid), office_id, name, email, password, phone, status])
                  return JsonResponse({'message': 'User created successfully!'})
              except Exception as e:
                     response = {
@@ -102,8 +101,8 @@ class UserController(View):
                     return JsonResponse({'warning': 'maaf kamu tidak memimiki akses karena ini khusus admin'}, status=403)
 
                 page = int(request.GET.get('page', 1))
-                # limit = int(request.GET.get('limit', 10)) 
-                limit = 10
+                limit = int(request.GET.get('limit', 10)) 
+
 
                 offset = (page - 1) * limit
 

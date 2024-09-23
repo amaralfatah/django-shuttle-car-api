@@ -122,14 +122,14 @@ DATABASES = {
         'PORT': '3306',           
     },
 
-    'default': {
-        'ENGINE': 'mysql.connector.django',
-        'NAME': 'shuttle_car_db',  
-        'USER': 'root',      
-        'PASSWORD': '',   
-        'HOST': 'localhost',   
-        'PORT': '3306',           
-    }
+    # 'default': {
+    #     'ENGINE': 'mysql.connector.django',
+    #     'NAME': 'shuttle_car_db',  
+    #     'USER': 'root',      
+    #     'PASSWORD': '',   
+    #     'HOST': 'localhost',   
+    #     'PORT': '3306',           
+    # }
 }
 
 
