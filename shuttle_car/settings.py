@@ -45,7 +45,6 @@ CORS_ALLOW_HEADERS = [
 ]
 
 # Application definition
-
 INSTALLED_APPS = [
     'my_app',
     'shuttle_car',
@@ -57,7 +56,6 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'rest_framework',
     'rest_framework_simplejwt.token_blacklist',
-
     'corsheaders',
 ]
 

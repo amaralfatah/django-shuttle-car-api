@@ -143,7 +143,7 @@ class UserController(View):
                     count = len(data)
                     
                     #hidden
-                    fields_to_hide = ['id', 'uuid', 'token', 'password', 'otp']
+                    fields_to_hide = ['id', 'token', 'password', 'otp']
                     for row in data:
                         for field in fields_to_hide:
                                row.pop(field, None) 
@@ -152,7 +152,11 @@ class UserController(View):
                         # if row.get('nik') is None:
                         #     row.pop('nik', None) 
 
-                    cursor.execute("SELECT COUNT(*) FROM users")
+                    if role:
+                        cursor.execute(f"SELECT COUNT(*) FROM users WHERE role = '{role}'")
+                    else:
+                        cursor.execute("SELECT COUNT(*) FROM users")
+                    
                     total_count = cursor.fetchone()[0]
 
     
@@ -217,7 +221,6 @@ class UserController(View):
                  print("Name from form-data:", request.POST.get('name'))
                  print("Photo from form-data:", request.FILES.get('photo'))
 
-                 
                  if not name:
                      return JsonResponse({'error': 'Name cannot be empty'}, status=400)
      
@@ -237,7 +240,7 @@ class UserController(View):
                      else:
                          cursor.execute("UPDATE users SET name = %s WHERE id = %s", (name, idUser))
      
-                     updated_rows = cursor.rowcount  # Mengecek berapa baris yang diperbarui
+                     updated_rows = cursor.rowcount
      
                      # Jika berhasil memperbarui profil
                      if updated_rows > 0:
@@ -253,8 +256,45 @@ class UserController(View):
                  return JsonResponse(response, status=400)
      
          return JsonResponse({'error': 'Invalid request method'}, status=405)
-    
-    
+
+     # get user by uuid
+     @jwtRequired
+     @staticmethod
+     @csrf_exempt 
+     def getUserByUuid(request, uuid):
+         if request.method == 'GET':
+             token = request.token
+ 
+             responseBlackListToken = BlacklistToken.check_and_handle_blacklisted_token(token)
+             if responseBlackListToken:
+                 return responseBlackListToken
+     
+             try:   
+                 with connection.cursor() as cursor:
+                     cursor.execute("SELECT * FROM users WHERE uuid = %s", [uuid])
+                     user = cursor.fetchone()
+     
+                     if user:
+                         columns = [col[0] for col in cursor.description]
+                         user_data = dict(zip(columns, user))
+                    
+                         return JsonResponse(user_data, status=200)
+     
+                     else:
+
+                         return JsonResponse({
+                             'status': 404,
+                             'message': f'User with UUID {uuid} not found'
+                         }, status=404)
+     
+             except Exception as e:
+                 return JsonResponse({
+                     'message': 'Error bad request',
+                     'error': str(e)
+                 }, status=400)
+     
+         return JsonResponse({'message': 'Invalid request method'}, status=405)
+
      # delete user
      @jwtRequired
      @csrf_exempt 

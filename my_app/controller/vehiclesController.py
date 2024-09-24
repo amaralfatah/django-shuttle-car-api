@@ -91,7 +91,6 @@ class VehiclesController(View):
     
     #delete vehicles
     @jwtRequired
-    @staticmethod
     @csrf_exempt
     def deleteVehiclesByUuid(request, uuid):
         if request.method == 'DELETE':

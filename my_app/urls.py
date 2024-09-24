@@ -24,10 +24,11 @@ urlpatterns = [
     path('api/users/uProfile', UserController.updateProfile, name='update_profile'),
     path('api/users/logout', UserController.logOutUser, name='logout_user'),
 
+    
+
     # admin
     path('api/admin/users/<str:uuid>', UserController.deleteUserByUuid, name='delete_users'),
     path('api/admin/drivers/<str:uuid>', DriversController.deleteDriversById, name='deleteDrivers'),
-    path('api/admin/drivers', DriversController.getDrivers, name='getDrivers'),
 
     # ticket bus {admin}
     # path('api/admin/ticket', TicketBusController.addTicketBus, name='addticketBus'),
