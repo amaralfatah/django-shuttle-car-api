@@ -15,7 +15,6 @@ class VehiclesController(View):
     def addVehicles(request):
         if request.method == 'POST':
             try:
-
                 token = request.token
 
                 responseBlackListToken = BlacklistToken.check_and_handle_blacklisted_token(token)
@@ -57,22 +56,39 @@ class VehiclesController(View):
                 responseBlackListToken = BlacklistToken.check_and_handle_blacklisted_token(token)
                 if responseBlackListToken:
                     return responseBlackListToken
-                                
+                
+                page = int(request.GET.get('page', 1))
+                limit = int(request.GET.get('limit')) 
+
+                offset = (page - 1) * limit
+
+                if page <= 0:
+                   return JsonResponse({'status': 404, 'message': 'Page tidak ada'}, status=404)
+    
                 with connection.cursor() as cursor:
-                    cursor.execute('SELECT * FROM vehicles')
+                    cursor.execute(f"SELECT * FROM vehicles ORDER BY id ASC LIMIT {limit} OFFSET {offset}")
                     columns = [col[0] for col in cursor.description]
-                    rows = [dict(zip(columns, row)) for row in cursor.fetchall()]   
-                    data = rows  
-                    count = len(data) 
-                return JsonResponse({'message' : 'Berhasil', 'response' : 200, 'count': count, 'data' : data}, status=200)
+                    rows = [dict(zip(columns, row)) for row in cursor.fetchall()]
+                    data = list(rows)
+                    count = len(data)
+
+                    cursor.execute("SELECT COUNT(*) FROM vehicles")
+                    total_count = cursor.fetchone()[0]
+
+                return JsonResponse({
+                    'status' : 200,
+                    'count' : count,
+                    'totalCount' : total_count,
+                    'data' : data})
+            
             except Exception as e:
                response = {
-                    'message': 'Error creating vehicle',
+                    'message': 'Error getData vehicle',
                     'error': str(e)
               }
             return JsonResponse(response, status=400)
         
-        return JsonResponse({'message': 'Invalid request method'}, status=405)
+        return JsonResponse({'message': 'Invalid request method', 'response' : 405}, status=405)
     
     #delete vehicles
     @jwtRequired

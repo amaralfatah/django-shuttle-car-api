@@ -25,8 +25,8 @@ urlpatterns = [
     path('api/users/logout', UserController.logOutUser, name='logout_user'),
 
     # admin
-    path('api/admin/users', UserController.deleteUserByUuid, name='delete_users'),
-    path('api/admin/drivers', DriversController.deleteDriversById, name='deleteDrivers'),
+    path('api/admin/users/<str:uuid>', UserController.deleteUserByUuid, name='delete_users'),
+    path('api/admin/drivers/<str:uuid>', DriversController.deleteDriversById, name='deleteDrivers'),
     path('api/admin/drivers', DriversController.getDrivers, name='getDrivers'),
 
     # ticket bus {admin}
@@ -58,5 +58,6 @@ urlpatterns = [
     # send email
     path('api/sendEmail', SendEmail.sendEmail, name='sendEmail'),
 
+    # helper
     path('api/my_app/images/<str:filename>', readImage, name='readImage'),
 ]

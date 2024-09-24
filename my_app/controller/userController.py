@@ -15,7 +15,6 @@ from my_app.helper.uploadPhoto import save_photo
 @method_decorator(csrf_exempt, name='dispatch')
 class UserController(View):
      #register
-     @staticmethod
      @csrf_exempt
      def register(request):
          if request.method == 'POST':
@@ -86,7 +85,6 @@ class UserController(View):
      
      #getUser
      @jwtRequired
-     @staticmethod
      @csrf_exempt
      def getUser(request):
         if request.method == 'GET':
@@ -126,6 +124,7 @@ class UserController(View):
                     'count' : count,
                     'totalCount' : total_count,
                     'data' : data})
+            
             except Exception as e:
                 response = {
                     'message': 'Error get user',
@@ -137,7 +136,6 @@ class UserController(View):
         
      #getUserByToken
      @jwtRequired
-     @staticmethod
      @csrf_exempt
      def getUserByToken(request):
          if request.method == 'GET':
@@ -165,9 +163,9 @@ class UserController(View):
                 return JsonResponse(response, status=400)
          return JsonResponse({'message': 'Invalid request method'}, status=405)
   
-     @csrf_exempt
-     @jwtRequired  
-     @staticmethod
+ 
+     @jwtRequired
+     @csrf_exempt  
      def updateProfile(request):
          if request.method == 'POST':
              try:
@@ -214,15 +212,20 @@ class UserController(View):
          return JsonResponse({'error': 'Invalid request method'}, status=405)
     
     
+     # delete user
      @jwtRequired
-     @staticmethod
      @csrf_exempt 
-     def deleteUserByUuid(request):
+     def deleteUserByUuid(request, uuid):
           if request.method == 'DELETE':
-              try:
-                  userId = request.user_id 
+              token = request.token
+               
+              responseBlackListToken = BlacklistToken.check_and_handle_blacklisted_token(token)
+              if responseBlackListToken:
+                  return responseBlackListToken
+               
+              try:   
                   with connection.cursor() as cursor:
-                      cursor.execute("DELETE FROM users WHERE id = %s", [userId])
+                      cursor.execute("DELETE FROM users WHERE uuid = %s", [uuid])
                       return JsonResponse({'message' : 'succes delete users', 'status': 200})
               except Exception as e:
                   response = {
@@ -280,3 +283,4 @@ class UserController(View):
                  return JsonResponse(response, status=400)
          else:
              return JsonResponse({'message': 'Metode permintaan tidak valid'}, status=405)
+         

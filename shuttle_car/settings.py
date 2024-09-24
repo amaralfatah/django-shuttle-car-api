@@ -134,9 +134,10 @@ DATABASES = {
 
 
 # MEDIA_ROOT =  os.path.join(BASE_DIR, 'media')
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MEDIA_ROOT = os.path.join(BASE_DIR, 'my_app/images')
 MEDIA_URL = '/media/'
+BASE_DIR / 'my_app/static',
 
 # Password validation
 # https://docs.djangoproject.com/en/5.0/ref/settings/#auth-password-validators

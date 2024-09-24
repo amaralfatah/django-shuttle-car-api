@@ -59,9 +59,20 @@ class TripsController(View):
                 responseBlackListToken = BlacklistToken.check_and_handle_blacklisted_token(token)
                 if responseBlackListToken:
                     return responseBlackListToken
+                  
+                page = int(request.GET.get('page', 1))
+                limit = int(request.GET.get('limit')) 
+
+
+                # Offset calculation
+                offset = (page - 1) * limit
+
+                if page <= 0:
+                   return JsonResponse({'status': 404, 'message': 'Page tidak ada'}, status=404)
+
     
                 with connection.cursor() as cursor:
-                    cursor.execute("""
+                    cursor.execute(f"""
                         SELECT 
                             vehicles.uuid AS vehicle_uuid,
                             vehicles.name, 
@@ -93,6 +104,9 @@ class TripsController(View):
                             vehicles ON trips.vehicle_id = vehicles.id
                         INNER JOIN 
                             drivers ON trips.driver_id = drivers.id
+                        ORDER BY 
+                            trips.id ASC
+                        LIMIT {limit} OFFSET {offset}
                     """)
     
                     columns = [col[0] for col in cursor.description]
@@ -133,11 +147,16 @@ class TripsController(View):
                         
                         trips.append(trip)
     
-                    return JsonResponse({
-                        'status': 200,
-                        'count': len(trips),
-                        'response': trips
-                    })
+                    # Mendapatkan total count untuk pagination
+                    cursor.execute("SELECT COUNT(*) FROM trips")
+                    total_count = cursor.fetchone()[0]
+    
+                return JsonResponse({
+                    'status': 200,
+                    'count': len(trips),
+                    'totalCount': total_count,
+                    'response': trips
+                })
             except Exception as e:
                 response = {
                     'message': 'Error fetching trips',
@@ -147,9 +166,10 @@ class TripsController(View):
         
         return JsonResponse({'message': 'Invalid request method'}, status=405)
 
+
     #delete trips
     @jwtRequired
-    @staticmethod
+    # @staticmethod
     @csrf_exempt
     def deleteTripsByUuid(request, uuid):
         if request.method == 'DELETE':

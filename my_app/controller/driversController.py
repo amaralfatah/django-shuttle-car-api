@@ -14,7 +14,6 @@ from my_app.jwt.blacklist_token import BlacklistToken
 @method_decorator(csrf_exempt, name='dispatch')
 class DriversController(View):
     @jwtRequired  
-    @staticmethod
     @csrf_exempt
     def addDrivers(request):
        if request.method == 'POST':
@@ -51,7 +50,6 @@ class DriversController(View):
                return JsonResponse(response, status = 400)
            
     #login
-    @staticmethod
     @csrf_exempt
     def loginDriver(request):
         if request.method == 'POST':
@@ -96,7 +94,6 @@ class DriversController(View):
     
     #getUser
     @jwtRequired
-    @staticmethod
     @csrf_exempt
     def getDrivers(request):
       if request.method == 'GET':
@@ -130,7 +127,6 @@ class DriversController(View):
                return JsonResponse(response, status = 400)
 
     @jwtRequired
-    @staticmethod
     @csrf_exempt
     def getDriversByToken(request):
      
@@ -153,13 +149,11 @@ class DriversController(View):
                   return JsonResponse({'error': 'Drivers not found'}, status=404)
     
     @jwtRequired
-    @staticmethod
     @csrf_exempt
-    def deleteDriversById(request):
+    def deleteDriversById(request, uuid):
         if request.method == 'DELETE':
            try:
-              # realtime how setmiddleware token get id automation
-              userId = request.user_id 
+             
               token = request.token
 
               responseBlackListToken = BlacklistToken.check_and_handle_blacklisted_token(token)
@@ -168,7 +162,7 @@ class DriversController(View):
               
 
               with connection.cursor() as cursor:
-                  cursor.execute("DELETE FROM drivers WHERE id = %s", [userId])
+                  cursor.execute("DELETE FROM drivers WHERE uuid = %s", [uuid])
                   return JsonResponse({'message' : 'succes delete users', 'status': 200})
               
            except Exception as e:
