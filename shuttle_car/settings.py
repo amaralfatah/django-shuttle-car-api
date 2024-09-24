@@ -133,6 +133,10 @@ DATABASES = {
 }
 
 
+# MEDIA_ROOT =  os.path.join(BASE_DIR, 'media')
+MEDIA_ROOT = os.path.join(BASE_DIR, 'my_app/images')
+MEDIA_URL = '/media/'
+
 # Password validation
 # https://docs.djangoproject.com/en/5.0/ref/settings/#auth-password-validators
 

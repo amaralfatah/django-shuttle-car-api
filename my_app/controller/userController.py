@@ -101,7 +101,7 @@ class UserController(View):
                     return JsonResponse({'warning': 'maaf kamu tidak memimiki akses karena ini khusus admin'}, status=403)
 
                 page = int(request.GET.get('page', 1))
-                limit = int(request.GET.get('limit', 10)) 
+                limit = int(request.GET.get('limit')) 
 
 
                 offset = (page - 1) * limit
@@ -164,43 +164,62 @@ class UserController(View):
                       }
                 return JsonResponse(response, status=400)
          return JsonResponse({'message': 'Invalid request method'}, status=405)
-
-    # update profile
-     @jwtRequired
-     @staticmethod
+  
      @csrf_exempt
+     @jwtRequired  
+     @staticmethod
      def updateProfile(request):
-         if request.method == 'PUT':
+         if request.method == 'POST':
              try:
-                idUser = request.user_id
+                 # Mengambil user_id dari token JWT
+                 idUser = request.user_id  # Pastikan ini diambil dari JWT
+     
+                 # Mendapatkan data dari form-data (request.POST dan request.FILES)
 
+                 name = request.POST.get('name')
+                 print("Name from form-data:", request.POST.get('name'))
+                 print("Photo from form-data:", request.FILES.get('photo'))
 
-                name = request.POST.get('name')
-
-                if 'photo' in request.FILES:
-                  photo_file = request.FILES['photo']
-
-                  photo_to_save = save_photo(photo_file)
-                else:
-                  photo_to_save = None 
-            
-                with connection.cursor() as cursor:
-                     cursor.execute("UPDATE users SET name = %s, photo = %s WHERE id = %s",
-                                    (name, photo_to_save, idUser))
-                     updated_rows = cursor.rowcount
-    
+                 
+                 if not name:
+                     return JsonResponse({'error': 'Name cannot be empty'}, status=400)
+     
+                 # Mengambil file foto dari request jika ada
+                 photo_file = request.FILES.get('photo')
+     
+                 # Menyimpan foto jika ada
+                 if photo_file:
+                     photo_to_save = save_photo(photo_file)
+                     if photo_to_save is None:
+                         return JsonResponse({'error': 'Failed to save photo'}, status=400)
+                 else:
+                     photo_to_save = None
+     
+                 with connection.cursor() as cursor:
+                     if photo_to_save:
+                         cursor.execute("UPDATE users SET name = %s, photo = %s WHERE id = %s",
+                                        (name, photo_to_save, idUser))
+                     else:
+                         cursor.execute("UPDATE users SET name = %s WHERE id = %s", (name, idUser))
+     
+                     updated_rows = cursor.rowcount  # Mengecek berapa baris yang diperbarui
+     
+                     # Jika berhasil memperbarui profil
                      if updated_rows > 0:
                          return JsonResponse({'message': 'Profile updated successfully', 'status': 200})
                      else:
                          return JsonResponse({'error': 'User not found or no changes made'}, status=404)
-
-             except Exception as e:
-                response = {
-                     'message': 'Error update profile',
-                     'error': str(e)
-                    }
-                return JsonResponse(response, status=400)
      
+             except Exception as e:
+                 response = {
+                     'message': 'Error updating profile',
+                     'error': str(e)
+                 }
+                 return JsonResponse(response, status=400)
+     
+         return JsonResponse({'error': 'Invalid request method'}, status=405)
+    
+    
      @jwtRequired
      @staticmethod
      @csrf_exempt 

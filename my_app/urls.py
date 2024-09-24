@@ -7,6 +7,7 @@ from .controller.vehiclesController import VehiclesController
 from .controller.officeController import OfficeController
 from .helper.sendEmail import SendEmail
 from .controller.forgotPassword import ForgotPassword
+from .helper.uploadPhoto import readImage
 
 urlpatterns = [
     path('api/status', Response.status, name='status'),
@@ -20,7 +21,7 @@ urlpatterns = [
     path('api/login', UserController.login, name='login'),
     path('api/users', UserController.getUser, name='get_users'),
     path('api/users/profile', UserController.getUserByToken, name='get_users_by_token'),
-    path('api/users/profile', UserController.updateProfile, name='update_profile'),
+    path('api/users/uProfile', UserController.updateProfile, name='update_profile'),
     path('api/users/logout', UserController.logOutUser, name='logout_user'),
 
     # admin
@@ -56,4 +57,6 @@ urlpatterns = [
 
     # send email
     path('api/sendEmail', SendEmail.sendEmail, name='sendEmail'),
+
+    path('api/my_app/images/<str:filename>', readImage, name='readImage'),
 ]
