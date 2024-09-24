@@ -7,25 +7,21 @@ import uuid
 
 def save_photo(image_file, upload_folder='my_app/images/'):
     try:
-        # Create a unique identifier for the filename
+ 
         unique_id = uuid.uuid4()  
-        # Get the file extension
+
         extension = os.path.splitext(image_file.name)[1]  
-        # Create a unique filename
+   
         image_name = f"{unique_id}{extension}"  
 
-        # Construct the full path to save the file
+
         image_path = os.path.join(settings.BASE_DIR, upload_folder, image_name)
 
-        # Ensure the upload folder exists (no need to create a new folder)
         os.makedirs(os.path.dirname(image_path), exist_ok=True)
-
-        # Write the file
         with open(image_path, 'wb+') as destination:
             for chunk in image_file.chunks():
                 destination.write(chunk)
 
-        # Return the relative URL of the saved image
         return os.path.join('/', upload_folder, image_name) 
     except Exception as e:
         print(f"Error saving image: {str(e)}")

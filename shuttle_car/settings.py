@@ -134,6 +134,7 @@ DATABASES = {
 
 
 # MEDIA_ROOT =  os.path.join(BASE_DIR, 'media')
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MEDIA_ROOT = os.path.join(BASE_DIR, 'my_app/images')
 MEDIA_URL = '/media/'
 

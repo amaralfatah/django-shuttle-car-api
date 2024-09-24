@@ -171,11 +171,7 @@ class UserController(View):
      def updateProfile(request):
          if request.method == 'POST':
              try:
-                 # Mengambil user_id dari token JWT
-                 idUser = request.user_id  # Pastikan ini diambil dari JWT
-     
-                 # Mendapatkan data dari form-data (request.POST dan request.FILES)
-
+                 idUser = request.user_id  
                  name = request.POST.get('name')
                  print("Name from form-data:", request.POST.get('name'))
                  print("Photo from form-data:", request.FILES.get('photo'))
@@ -184,10 +180,8 @@ class UserController(View):
                  if not name:
                      return JsonResponse({'error': 'Name cannot be empty'}, status=400)
      
-                 # Mengambil file foto dari request jika ada
                  photo_file = request.FILES.get('photo')
      
-                 # Menyimpan foto jika ada
                  if photo_file:
                      photo_to_save = save_photo(photo_file)
                      if photo_to_save is None:
