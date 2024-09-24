@@ -277,7 +277,7 @@ class UserController(View):
                   }
                   return JsonResponse(response, status=400)
               
-    #   logout 
+    #   logout users
      @jwtRequired
      @csrf_exempt  
      def logOutUser(request):
