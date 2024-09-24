@@ -38,6 +38,7 @@ urlpatterns = [
     path('api/drivers/login', DriversController.loginDriver, name='loginDrivers'),
     path('api/drivers/profile', DriversController.getDriversByToken, name='getProfileDrivers'),
     path('api/drivers', DriversController.getDrivers, name='getDrivers'),
+    path('api/drivers/logout', DriversController.logOutDrivers, name='logout'),
     
     #trips
     path('api/trips/add', TripsController.addTrips, name='addTrips'),

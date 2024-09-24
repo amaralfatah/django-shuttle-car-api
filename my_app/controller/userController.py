@@ -21,16 +21,34 @@ class UserController(View):
              try:
                  data = json.loads(request.body.decode('utf-8'))
                  uuid = Uuid.setUuid(request)
+                 nik = data.get('nik')
                  office_id = data.get('officeId')
                  name = data.get('name')
                  email = data.get('email')
                  password = make_password(data.get('password')) 
                  phone = data.get('phone')
-                 status = data.get('status')
+                 role = data.get('role')
              
                  with connection.cursor() as cursor:
-                     cursor.execute("INSERT INTO users (uuid, office_id, name, email, password, phone, status) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
-                                        [str(uuid), office_id, name, email, password, phone, status])
+                    # Jika 'nik' tidak ada, masukkan NULL secara eksplisit
+                    if nik:
+                        cursor.execute(
+                            """
+                            INSERT INTO users 
+                            (uuid, nik, office_id, name, email, password, phone, role)
+                            VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                            """,
+                            [str(uuid), nik, office_id, name, email, password, phone, role]
+                        )
+                    else:
+                        cursor.execute(
+                            """
+                            INSERT INTO users 
+                            (uuid, nik, office_id, name, email, password, phone, role)
+                            VALUES (%s, NULL, %s, %s, %s, %s, %s, %s)
+                            """,
+                            [str(uuid), office_id, name, email, password, phone, role]
+                        )
                  return JsonResponse({'message': 'User created successfully!'})
              except Exception as e:
                     response = {
@@ -40,48 +58,51 @@ class UserController(View):
              return JsonResponse(response, status=400)  
          return JsonResponse({'message': 'Invalid request method'}, status=405)
 
-     #login
      @staticmethod
      @csrf_exempt
      def login(request):
-      if request.method == 'POST':
-         try:
-             data = json.loads(request.body.decode('utf-8'))
-         except json.JSONDecodeError:
-             return JsonResponse({'message': 'Invalid JSON'}, status=400)
-         
-         email = data.get('email')
-         password = data.get('password')
+         if request.method == 'POST':
+             try:
+                 data = json.loads(request.body.decode('utf-8'))
+             except json.JSONDecodeError:
+                 return JsonResponse({'message': 'Invalid JSON'}, status=400)
      
-         if not email or not password:
-             return JsonResponse({'message': 'Email dan password harus diisi'}, status=400)
+             identifier = data.get('email') or data.get('nik')  
+             password = data.get('password')
      
-         print(f"Email dari request: {email}")
-       
-         with connection.cursor() as cursor:
-             cursor.execute("SELECT id, email, password, status FROM users WHERE email = %s", [email])
-             user = cursor.fetchone()
-         
-             print(f"User dari database: {user}")
-         
-         if user:
-             if check_password(password, user[2]):
-                jwt_auth = JWTAuth()
-                tokens = jwt_auth.encode({'id': user[0], 'status' : user[3]})
-        
-                with connection.cursor() as cursor:
-                    cursor.execute("UPDATE users SET token = %s WHERE email = %s", [str(tokens), user[1]])
-   
-                return JsonResponse({
-                     'message': 'Login berhasil',
-                     'status': user[3],
-                     'token': str(tokens)
-                 })
+             if not identifier or not password:
+                 return JsonResponse({'message': 'Email/NIK dan password harus diisi'}, status=400)
+     
+             print(f"Identifier dari request: {identifier}")
+     
+             with connection.cursor() as cursor:
+                 cursor.execute("""
+                     SELECT id, email, password, role FROM users 
+                     WHERE email = %s OR nik = %s
+                 """, [identifier, identifier])
+                 user = cursor.fetchone()
+     
+                 print(f"User dari database: {user}")
+     
+             if user:
+                 if check_password(password, user[2]):
+                     jwt_auth = JWTAuth()
+                     tokens = jwt_auth.encode({'id': user[0], 'role': user[3]})
+     
+                     with connection.cursor() as cursor:
+                         cursor.execute("UPDATE users SET token = %s WHERE email = %s", [str(tokens), user[1]])
+     
+                     return JsonResponse({
+                         'message': 'Login berhasil',
+                         'role': user[3],
+                         'token': str(tokens)
+                     })
+                 else:
+                     return JsonResponse({'message': 'Password salah'}, status=400)
              else:
-                 return JsonResponse({'message': 'Password salah'}, status=400)
-         else:
-             return JsonResponse({'message': 'Email salah'}, status=400)
-      return JsonResponse({'message': 'Invalid request method'}, status=405)
+                 return JsonResponse({'message': 'Email/NIK salah'}, status=400)
+         return JsonResponse({'message': 'Invalid request method'}, status=405)
+
      
      #getUser
      @jwtRequired
@@ -95,12 +116,12 @@ class UserController(View):
                 if responseBlackListToken:
                     return responseBlackListToken
                 
-                if request.status_user != 'admin':
+                if request.role_user != 'admin':
                     return JsonResponse({'warning': 'maaf kamu tidak memimiki akses karena ini khusus admin'}, status=403)
 
                 page = int(request.GET.get('page', 1))
                 limit = int(request.GET.get('limit')) 
-
+                role = request.GET.get('role')
 
                 offset = (page - 1) * limit
 
@@ -108,13 +129,26 @@ class UserController(View):
                    return JsonResponse({'status': 404, 'message': 'Page tidak ada'}, status=404)
     
                 with connection.cursor() as cursor:
-                    cursor.execute(f"SELECT * FROM users ORDER BY id ASC LIMIT {limit} OFFSET {offset}")
+                    if role:
+                       cursor.execute(f"SELECT * FROM users WHERE role = '{role}' ORDER BY id ASC LIMIT {limit} OFFSET {offset}")
+                    else:
+                       cursor.execute(f"SELECT * FROM users ORDER BY id ASC LIMIT {limit} OFFSET {offset}")
+
                     columns = [col[0] for col in cursor.description]
                     rows = [dict(zip(columns, row)) for row in cursor.fetchall()]
                     data = list(rows)
                     count = len(data)
+                    
+                    #hidden
+                    fields_to_hide = ['id', 'uuid', 'token', 'password', 'otp']
+                    for row in data:
+                        for field in fields_to_hide:
+                               row.pop(field, None) 
 
-                    # Ambil total jumlah penggun    a
+                        #  # Cek nilai nik, jika NULL hapus dari data
+                        # if row.get('nik') is None:
+                        #     row.pop('nik', None) 
+
                     cursor.execute("SELECT COUNT(*) FROM users")
                     total_count = cursor.fetchone()[0]
 
@@ -141,6 +175,11 @@ class UserController(View):
          if request.method == 'GET':
              try:
                 token = request.token
+
+                responseBlackListToken = BlacklistToken.check_and_handle_blacklisted_token(token)
+                if responseBlackListToken:
+                    return responseBlackListToken
+            
         
                 with connection.cursor() as cursor:
                        cursor.execute("SELECT * FROM users WHERE token = %s", [token])
@@ -149,8 +188,10 @@ class UserController(View):
                            columns = [col[0] for col in cursor.description]
                            user_data = dict(zip(columns, user))
 
-                           #hidden id to json 
-                           user_data.pop('id', None)
+                           #hidden
+                           fields_to_hide = ['id', 'uuid', 'token', 'password']
+                           for field in fields_to_hide:
+                               user_data.pop(field, None)
 
                            return JsonResponse(user_data)
                        else:
@@ -163,7 +204,6 @@ class UserController(View):
                 return JsonResponse(response, status=400)
          return JsonResponse({'message': 'Invalid request method'}, status=405)
   
- 
      @jwtRequired
      @csrf_exempt  
      def updateProfile(request):

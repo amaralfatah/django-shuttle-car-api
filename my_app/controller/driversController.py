@@ -82,7 +82,7 @@ class DriversController(View):
 
                  return JsonResponse({
                      'message': 'Login berhasil',
-                     'id' : user[0],
+                    #  'id' : user[0],
                      'status' : user[3],
                      'token': str(tokens)
                  })
@@ -114,10 +114,12 @@ class DriversController(View):
               data = list(rows)
               count = len(data) 
               
-              #hidden id to json 
-            for row in rows:
-                row.pop('id', None)
-                
+              #hidden field
+              fields_to_hide = ['id', 'uuid', 'token', 'password', 'otp']
+              for row in data:
+                  for field in fields_to_hide:
+                         row.pop(field, None) 
+
             return JsonResponse({'status' : 200, 'count' : count, 'data' : data})
           except Exception as e:
                response = {
@@ -141,12 +143,12 @@ class DriversController(View):
                  user_data = dict(zip(columns, user))
                  
                  #  hidden id 
-                 for key in ['id', 'token']:
+                 for key in ['id', 'token', 'password']:
                    user_data.pop(key, None)
 
                  return JsonResponse(user_data)
              else:
-                  return JsonResponse({'error': 'Drivers not found'}, status=404)
+                return JsonResponse({'error': 401, 'message': 'Not Authorization'}, status=401) 
     
     @jwtRequired
     @csrf_exempt
@@ -160,7 +162,6 @@ class DriversController(View):
               if responseBlackListToken:
                   return responseBlackListToken
               
-
               with connection.cursor() as cursor:
                   cursor.execute("DELETE FROM drivers WHERE uuid = %s", [uuid])
                   return JsonResponse({'message' : 'succes delete users', 'status': 200})
@@ -171,3 +172,50 @@ class DriversController(View):
                  'error': str(e)
                 }
                 return JsonResponse(response, status = 400)
+           
+    #   logout 
+    @jwtRequired
+    @csrf_exempt  
+    def logOutDrivers(request):
+        if request.method == 'POST':
+            try:
+                token = request.token
+                userId = request.user_id   
+                if not token:
+                       return JsonResponse({'error': 'Token is missing'}, status=400)
+                   
+                print(f"ini adalah id anda : {userId}")   
+                with connection.cursor() as cursor:
+                        
+                    cursor.execute("""
+                        SELECT COUNT(*) FROM blacklist_token WHERE id_user = %s
+                       """, [userId])
+                    count = cursor.fetchone()[0]   
+                    if count > 0: 
+                         cursor.execute("""
+                       UPDATE blacklist_token 
+                       SET token = %s
+                       WHERE id_user = %s
+                      """, [token, userId])
+                         message = 'User updated successfully!'
+                    else:
+                        cursor.execute("""
+                       INSERT INTO blacklist_token (id_user, token) 
+                       VALUES (%s, %s)
+                       """, [userId, token])
+                        message = 'User created successfully!'   
+                print(message)
+    
+                with connection.cursor() as cursor:
+                    cursor.execute("UPDATE drivers SET token = NULL WHERE id = %s", [userId])
+    
+                return JsonResponse({'message': 'Logout Successfully', 'status': 200})
+            except Exception as e:
+                response = {
+                    'message': 'Terjadi kesalahan',
+                    'error': str(e)
+                }
+                return JsonResponse(response, status=400)
+        else:
+            return JsonResponse({'message': 'Metode permintaan tidak valid'}, status=405)
+         

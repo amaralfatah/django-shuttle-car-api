@@ -21,10 +21,10 @@ def jwtRequired(fn):
             decoded = JWTAuth().decode(token[1])
 
             request.user_id = decoded['id']
-            request.status_user = decoded['status']
+            request.role_user = decoded['role']
             request.token = token[1] 
 
-            print(f"User ID: {decoded['id']}, Status: {decoded['status']}")
+            print(f"User ID: {decoded['id']}, Status: {decoded['role']}")
            
         except Exception as e:
             return JsonResponse({'response': 'Not authorized'}, status=401)
