@@ -117,7 +117,10 @@ class UserController(View):
                     return responseBlackListToken
                 
                 if request.role_user != 'admin':
-                    return JsonResponse({'warning': 'maaf kamu tidak memimiki akses karena ini khusus admin'}, status=403)
+                    return JsonResponse({
+                        'status' : 403,
+                        'message': 'maaf kamu tidak memiliki akses'
+                        }, status=403)
 
                 page = int(request.GET.get('page', 1))
                 limit = int(request.GET.get('limit')) 

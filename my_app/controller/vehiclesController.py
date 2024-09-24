@@ -10,7 +10,6 @@ from my_app.jwt.blacklist_token import BlacklistToken
 
 class VehiclesController(View):
     @jwtRequired
-    @staticmethod
     @csrf_exempt
     def addVehicles(request):
         if request.method == 'POST':

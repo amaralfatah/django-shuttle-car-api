@@ -82,14 +82,15 @@ class TripsController(View):
                             vehicles.longitude, 
                             vehicles.last_seen, 
                             vehicles.status,
-                            drivers.uuid AS drivers_uuid, 
-                            drivers.nik, 
-                            drivers.full_name, 
-                            drivers.email, 
-                            drivers.password, 
-                            drivers.birth_date, 
-                            drivers.photos, 
-                            drivers.token,
+                            users.uuid AS drivers_uuid, 
+                            users.nik, 
+                            users.name, 
+                            users.email, 
+                            users.password, 
+                            users.birth_date, 
+                            users.role,
+                            users.photo, 
+                            users.token,
                             trips.uuid AS trip_uuid,
                             trips.date, 
                             trips.origin_name, 
@@ -103,7 +104,7 @@ class TripsController(View):
                         INNER JOIN 
                             vehicles ON trips.vehicle_id = vehicles.id
                         INNER JOIN 
-                            drivers ON trips.driver_id = drivers.id
+                            users ON trips.user_id = users.id
                         ORDER BY 
                             trips.id ASC
                         LIMIT {limit} OFFSET {offset}
@@ -133,15 +134,16 @@ class TripsController(View):
                                 'last_seen': row['last_seen'],
                                 'status': row['status'],
                             },
-                            'drivers': {
+                            'user': {
                                 'uuid': row['drivers_uuid'],
                                 'nik': row['nik'],
-                                'full_name': row['full_name'],
+                                'name': row['name'],
                                 'email': row['email'],
-                                'password': row['password'],
+                                # 'password': row['password'],
                                 'birth_date': row['birth_date'],
-                                'photos': row['photos'],
-                                'token': row['token'],
+                                'role': row['role'],
+                                'photo': row['photo'],
+                                # 'token': row['token'],
                             },
                         }
                         
