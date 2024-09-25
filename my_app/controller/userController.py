@@ -259,7 +259,6 @@ class UserController(View):
 
      # get user by uuid
      @jwtRequired
-     @staticmethod
      @csrf_exempt 
      def getUserByUuid(request, uuid):
          if request.method == 'GET':
@@ -294,6 +293,7 @@ class UserController(View):
                  }, status=400)
      
          return JsonResponse({'message': 'Invalid request method'}, status=405)
+
 
      # delete user
      @jwtRequired

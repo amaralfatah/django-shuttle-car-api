@@ -25,15 +25,19 @@ class VehiclesController(View):
                 name = data.get('name')
                 type = data.get('type')
                 plate = data.get('plate')
+                capacity = data.get('capacity')
                 latitude = data.get('latitude')
                 longitude = data.get('longitude')
                 last_seen = datetime.now().isoformat()
                 status = data.get('status')
                 
                 with connection.cursor() as cursor:
-                    cursor.execute('INSERT INTO vehicles (uuid, name, type, plate, latitude, longitude, last_seen, status) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)',
-                                   [str(uuid), name, type, plate, latitude, longitude, last_seen, status])
-                    return JsonResponse({'message' : 'Vehicles created succesfully'})
+                    cursor.execute('INSERT INTO vehicles (uuid, name, type, plate, capacity, latitude, longitude, last_seen, status) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)',
+                                   [str(uuid), name, type, plate, capacity, latitude, longitude, last_seen, status])
+                    return JsonResponse({
+                        'status' : 200,
+                        'message' : 'Vehicles created succesfully'
+                        })
                 
             except Exception as e:
                  response = {
@@ -43,7 +47,56 @@ class VehiclesController(View):
             return JsonResponse(response, status=400)
         
         return JsonResponse({'message': 'Invalid request method'}, status=405)
+
+
+
+    @jwtRequired
+    @csrf_exempt
+    def updateVehiclesByUuid(request, uuid):
+        if request.method == 'PUT':
+            try:
+                token = request.token
     
+                # Check if token is blacklisted
+                responseBlackListToken = BlacklistToken.check_and_handle_blacklisted_token(token)
+                if responseBlackListToken:
+                    return responseBlackListToken
+    
+                data = json.loads(request.body.decode('utf-8'))
+    
+                # Get updated values from the request data
+                name = data.get('name')
+                type = data.get('type')
+                plate = data.get('plate')
+                capacity = data.get('capacity')
+                latitude = data.get('latitude')
+                longitude = data.get('longitude')
+                last_seen = datetime.now().isoformat()
+                status = data.get('status')
+    
+
+                with connection.cursor() as cursor:
+                    cursor.execute('''
+                        UPDATE vehicles
+                        SET name = %s, type = %s, plate = %s, capacity = %s, latitude = %s, longitude = %s, last_seen = %s, status = %s
+                        WHERE uuid = %s
+                    ''', [name, type, plate, capacity, latitude, longitude, last_seen, status, uuid])
+    
+                    return JsonResponse({
+                        'status' : 200,
+                        'message': 'Vehicle updated successfully'
+                          })
+    
+            except Exception as e:
+                response = {
+                    'message': 'Error update vehicle',
+                    'error': str(e)
+                }
+                return JsonResponse(response, status=400)
+    
+        return JsonResponse({'message': 'Invalid request method'}, status=405)
+    
+
     @jwtRequired
     @staticmethod
     @csrf_exempt
@@ -74,6 +127,12 @@ class VehiclesController(View):
                     cursor.execute("SELECT COUNT(*) FROM vehicles")
                     total_count = cursor.fetchone()[0]
 
+                    #hidden
+                    fields_to_hide = ['id']
+                    for row in data:
+                        for field in fields_to_hide:
+                               row.pop(field, None) 
+
                 return JsonResponse({
                     'status' : 200,
                     'count' : count,
@@ -87,7 +146,10 @@ class VehiclesController(View):
               }
             return JsonResponse(response, status=400)
         
-        return JsonResponse({'message': 'Invalid request method', 'response' : 405}, status=405)
+        return JsonResponse({
+            'message': 'Invalid request method', 
+            'response' : 405}
+            , status=405)
     
     #delete vehicles
     @jwtRequired
@@ -103,7 +165,10 @@ class VehiclesController(View):
               
               with connection.cursor() as cursor:
                   cursor.execute("DELETE FROM vehicles WHERE uuid = %s", [uuid])
-                  return JsonResponse({'message' : 'succes delete trip', 'status': 200})
+                  return JsonResponse({
+                      'status' : 200,
+                      'message' : 'succes delete vehicle',
+                    })
            except Exception as e:
                 response = {
                  'message': 'id tidak ada',

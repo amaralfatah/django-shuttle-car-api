@@ -23,6 +23,7 @@ urlpatterns = [
     path('api/users/profile', UserController.getUserByToken, name='get_users_by_token'),
     path('api/users/uProfile', UserController.updateProfile, name='update_profile'),
     path('api/users/logout', UserController.logOutUser, name='logout_user'),
+    path('api/users/<str:uuid>', UserController.getUserByUuid, name='byUuid'),
 
     
 
@@ -49,6 +50,7 @@ urlpatterns = [
     #vehicles
     path('api/vehicles/add', VehiclesController.addVehicles, name='addVehicles'),
     path('api/vehicles', VehiclesController.getVehicles, name='getVehicles'),
+    path('api/vehicles/update/<str:uuid>', VehiclesController.updateVehiclesByUuid, name='updateVehicles'),
     path('api/vehicles/<str:uuid>', VehiclesController.deleteVehiclesByUuid, name='deleteVehicles'),
     
     #office
