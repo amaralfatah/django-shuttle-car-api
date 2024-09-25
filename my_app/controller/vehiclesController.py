@@ -29,11 +29,11 @@ class VehiclesController(View):
                 latitude = data.get('latitude')
                 longitude = data.get('longitude')
                 last_seen = datetime.now().isoformat()
-                status = data.get('status')
+                # status = data.get('status')
                 
                 with connection.cursor() as cursor:
                     cursor.execute('INSERT INTO vehicles (uuid, name, type, plate, capacity, latitude, longitude, last_seen, status) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)',
-                                   [str(uuid), name, type, plate, capacity, latitude, longitude, last_seen, status])
+                                   [str(uuid), name, type, plate, capacity, latitude, longitude, last_seen, 1])
                     return JsonResponse({
                         'status' : 200,
                         'message' : 'Vehicles created succesfully'

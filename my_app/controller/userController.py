@@ -213,7 +213,7 @@ class UserController(View):
   
      @jwtRequired
      @csrf_exempt  
-     def updateProfile(request):
+     def updateProfile(request, uuid):
          if request.method == 'POST':
              try:
                  idUser = request.user_id  
@@ -235,7 +235,7 @@ class UserController(View):
      
                  with connection.cursor() as cursor:
                      if photo_to_save:
-                         cursor.execute("UPDATE users SET name = %s, photo = %s WHERE id = %s",
+                         cursor.execute("UPDATE users SET name = %s, photo = %s WHERE uuid = %s",
                                         (name, photo_to_save, idUser))
                      else:
                          cursor.execute("UPDATE users SET name = %s WHERE id = %s", (name, idUser))
@@ -251,6 +251,62 @@ class UserController(View):
              except Exception as e:
                  response = {
                      'message': 'Error updating profile',
+                     'error': str(e)
+                 }
+                 return JsonResponse(response, status=400)
+     
+         return JsonResponse({'error': 'Invalid request method'}, status=405)
+
+
+     @jwtRequired
+     @csrf_exempt  
+     def updateUserByUuid(request, uuid):
+         if request.method == 'POST':
+             try:
+            
+                 name = request.POST.get('name')
+                 email = request.POST.get('email')
+                 phone = request.POST.get('phone')
+                 gender = request.POST.get('gender')
+                 photo_file = request.FILES.get('photo')
+                 birth_date = request.POST.get('birth_date')
+                 
+                 # Mengolah dan menyimpan file foto jika ada
+                 photo_to_save = None
+                 if photo_file:
+                     photo_to_save = save_photo(photo_file)
+                     if photo_to_save is None:
+                         return JsonResponse({'error': 'Failed to save photo'}, status=400)
+                 
+                 with connection.cursor() as cursor:
+                     if photo_to_save:
+                          cursor.execute(
+                              """UPDATE users 
+                                 SET name = %s, email = %s, phone = %s, gender = %s, 
+                                     birth_date = %s, photo = %s 
+                                 WHERE  uuid = %s """,
+                                     (name, email, phone, gender, birth_date, photo_to_save, uuid)
+                    )
+                     else:
+                         cursor.execute(
+                            """ UPDATE users 
+                             SET name = %s, email = %s, phone = %s, gender = %s, 
+                                 birth_date = %s 
+                             WHERE uuid = %s """,
+                          (name, email, phone, gender, birth_date, uuid)
+                      )
+       
+                     updated_rows = cursor.rowcount
+     
+                     # Jika berhasil memperbarui profil
+                     if updated_rows > 0:
+                         return JsonResponse({'message': 'User updated successfully', 'status': 200})
+                     else:
+                         return JsonResponse({'error': 'User not found or no changes made'}, status=404)
+     
+             except Exception as e:
+                 response = {
+                     'message': 'Error updating User',
                      'error': str(e)
                  }
                  return JsonResponse(response, status=400)
@@ -277,6 +333,11 @@ class UserController(View):
                          columns = [col[0] for col in cursor.description]
                          user_data = dict(zip(columns, user))
                     
+                         #hidden
+                         fields_to_hide = ['id', 'uuid', 'token', 'password']
+                         for field in fields_to_hide:
+                             user_data.pop(field, None)
+                         
                          return JsonResponse(user_data, status=200)
      
                      else:
@@ -317,7 +378,7 @@ class UserController(View):
                   }
                   return JsonResponse(response, status=400)
               
-    #   logout users
+    #  logout users
      @jwtRequired
      @csrf_exempt  
      def logOutUser(request):
