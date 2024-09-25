@@ -24,7 +24,7 @@ urlpatterns = [
     path('api/users/uProfile', UserController.updateProfile, name='update_profile'),
     path('api/users/logout', UserController.logOutUser, name='logout_user'),
     path('api/users/<str:uuid>', UserController.getUserByUuid, name='byUuid'),
-    path('api/users/UpdateUser/<str:uuid>', UserController.updateUserByUuid, name='byUuid'),
+    path('api/users/updateUser/<str:uuid>', UserController.updateUserByUuid, name='byUuid'),
 
     # admin
     path('api/admin/users/<str:uuid>', UserController.deleteUserByUuid, name='delete_users'),
