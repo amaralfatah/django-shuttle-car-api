@@ -10,7 +10,7 @@ from my_app.jwt.blacklist_token import BlacklistToken
 
 class TripsController(View):
     @jwtRequired
-    @staticmethod
+    # @staticmethod
     @csrf_exempt
     def addTrips(request):
         if request.method == 'POST':
@@ -23,8 +23,8 @@ class TripsController(View):
                 
                 data = json.loads(request.body.decode('utf-8'))
                 uuid = Uuid.setUuid(request)
-                vehicle_id = data.get('vehicleId')
-                driver_id = data.get('driverId')
+                vehicle_id = data.get('vehicle_id')
+                user_id = data.get('user_id')
                 date = datetime.now().isoformat()
                 origin_name = data.get('originName')
                 origin_lat = data.get('originLat')
@@ -35,8 +35,8 @@ class TripsController(View):
                 status = data.get('status')
         
                 with connection.cursor() as cursor:
-                        cursor.execute('INSERT INTO trips (uuid, vehicle_id, driver_id, date, origin_name, origin_lat, origin_long, dest_name, dest_lat, dest_long, status) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)',
-                                       [str(uuid), vehicle_id, driver_id, date, origin_name, origin_lat, origin_long, dest_name, dest_lat, dest_long, status])
+                        cursor.execute('INSERT INTO trips (uuid, vehicle_id, user_id, date, origin_name, origin_lat, origin_long, dest_name, dest_lat, dest_long, status) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)',
+                                       [str(uuid), vehicle_id, user_id, date, origin_name, origin_lat, origin_long, dest_name, dest_lat, dest_long, status])
                     
                 return JsonResponse({'message': 'Trip added successfully'}, status=201)
             except Exception as e:
@@ -84,7 +84,7 @@ class TripsController(View):
                             vehicles.status,
                             users.uuid AS drivers_uuid, 
                             users.nik, 
-                            users.name, 
+                            users.name AS user_name, 
                             users.email, 
                             users.password, 
                             users.birth_date, 
@@ -133,18 +133,17 @@ class TripsController(View):
                                 'longitude': row['longitude'],
                                 'last_seen': row['last_seen'],
                                 'status': row['status'],
-                            },
+                            } if row['vehicle_uuid'] != None else {},
                             'user': {
                                 'uuid': row['drivers_uuid'],
                                 'nik': row['nik'],
-                                'name': row['name'],
+                                'name': row['user_name'],
                                 'email': row['email'],
-                                # 'password': row['password'],
                                 'birth_date': row['birth_date'],
                                 'role': row['role'],
                                 'photo': row['photo'],
-                                # 'token': row['token'],
-                            },
+                            }if row['drivers_uuid'] != None else {},
+                            
                         }
                         
                         trips.append(trip)

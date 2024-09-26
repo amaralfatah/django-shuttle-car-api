@@ -118,7 +118,7 @@ class UserController(View):
      
              with connection.cursor() as cursor:
                  cursor.execute("""
-                     SELECT uuid, email, password, role FROM users 
+                     SELECT id, uuid, password, role FROM users 
                      WHERE email = %s OR nik = %s
                  """, [identifier, identifier])
                  user = cursor.fetchone()
@@ -129,12 +129,13 @@ class UserController(View):
                  if check_password(password, user[2]):
                      jwt_auth = JWTAuth()
                      tokens = jwt_auth.encode({
-                         'uuid': user[0],
+                         'user_id' : user[0],
+                         'uuid': user[1],
                          'role': user[3]
                          })
      
                      with connection.cursor() as cursor:
-                         cursor.execute("UPDATE users SET token = %s WHERE email = %s", [str(tokens), user[1]])
+                         cursor.execute("UPDATE users SET token = %s WHERE uuid = %s", [str(tokens), user[1]])
      
                      return JsonResponse({
                          'message': 'Login berhasil',
@@ -430,7 +431,7 @@ class UserController(View):
          if request.method == 'POST':
              try:
                  token = request.token
-                 userId = request.uuid
+                 userId = request.user_id
 
                  if not token:
                         return JsonResponse({'error': 'Token is missing'}, status=400)

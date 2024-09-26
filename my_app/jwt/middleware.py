@@ -20,6 +20,7 @@ def jwtRequired(fn):
         try:
             decoded = JWTAuth().decode(token[1])
 
+            request.user_id = decoded['user_id']
             request.uuid = decoded['uuid']
             request.role_user = decoded['role']
             request.token = token[1] 
