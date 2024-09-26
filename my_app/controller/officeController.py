@@ -40,13 +40,16 @@ class OfficeController(View):
 
             except Exception as e:
                 response = {
+                    'status':400,
                     'message': 'Error adding office',
                     'error': str(e)
                 }
                 return JsonResponse(response, status=400)
 
         else:
-            return JsonResponse({'message': 'Invalid request method'}, status=405)
+            return JsonResponse({
+                'status':405,
+                'message': 'Invalid request method'}, status=405)
          
     @jwtRequired       
     @staticmethod
@@ -75,6 +78,7 @@ class OfficeController(View):
                     return JsonResponse(list(rows), safe=False)
             except Exception as e:
                response = {
+                 'status':400,
                  'message': 'Error get office',
                  'error': str(e)
                 }
@@ -141,7 +145,8 @@ class OfficeController(View):
                 return JsonResponse({'message' : 'succes delete office', 'status': 200})
             except Exception as e:
                 response = {
-                       'message': 'id tidak ada',
+                       'status':400,
+                       'message': 'uuid tidak ada',
                        'error': str(e)
                       }
                 return JsonResponse(response, status=400)

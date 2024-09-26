@@ -39,12 +39,15 @@ class ForgotPassword(View):
 
             except Exception as e:
                 response = {
+                    'status':400,
                     'message': 'Error adding office',
                     'error': str(e)
                 }
                 return JsonResponse(response, status=400)
         else:
-            return JsonResponse({'message': 'Invalid request method'}, status=405)
+            return JsonResponse({
+                'status':405,
+                'message': 'Invalid request method'}, status=405)
         
 
     # update password by otp
@@ -67,7 +70,9 @@ class ForgotPassword(View):
                     'error': str(e)
               }
             return JsonResponse(response, status=400) 
-        return JsonResponse({'message': 'Invalid request method'}, status=405) 
+        return JsonResponse({
+            'status':405,
+            'message': 'Invalid request method'}, status=405) 
 
 
          

@@ -45,7 +45,9 @@ class TripsController(View):
                     'error': str(e)
             }
             return JsonResponse(response, status=400)
-        return JsonResponse({'message': 'Invalid request method'}, status=405)
+        return JsonResponse({
+            'status':405,
+            'message': 'Invalid request method'}, status=405)
 
     # Get trips
     @jwtRequired
@@ -165,7 +167,9 @@ class TripsController(View):
                 }
                 return JsonResponse(response, status=400)
         
-        return JsonResponse({'message': 'Invalid request method'}, status=405)
+        return JsonResponse({
+            'status':405,
+            'message': 'Invalid request method'}, status=405)
 
 
     #delete trips
@@ -187,7 +191,8 @@ class TripsController(View):
                   return JsonResponse({'message' : 'succes delete trip', 'status': 200})
            except Exception as e:
                 response = {
-                 'message': 'id tidak ada',
+                 'status':400,
+                 'message': 'uuid tidak ada',
                  'error': str(e)
                 }
                 return JsonResponse(response, status = 400)

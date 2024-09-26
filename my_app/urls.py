@@ -1,7 +1,6 @@
 from django.urls import path
 from .res.response import Response
 from .controller.userController import UserController
-from .controller.driversController import DriversController
 from .controller.tripsController import TripsController
 from .controller.vehiclesController import VehiclesController
 from .controller.officeController import OfficeController
@@ -28,19 +27,11 @@ urlpatterns = [
 
     # admin
     path('api/admin/users/<str:uuid>', UserController.deleteUserByUuid, name='delete_users'),
-    path('api/admin/drivers/<str:uuid>', DriversController.deleteDriversById, name='deleteDrivers'),
 
     # ticket bus {admin}
     # path('api/admin/ticket', TicketBusController.addTicketBus, name='addticketBus'),
     # path('api/admin/ticket', OfficeController.addOffice, name='addOffice'),
    
-    #drivers
-    path('api/drivers/register', DriversController.addDrivers, name='registerDrivers'),
-    path('api/drivers/login', DriversController.loginDriver, name='loginDrivers'),
-    path('api/drivers/profile', DriversController.getDriversByToken, name='getProfileDrivers'),
-    path('api/drivers', DriversController.getDrivers, name='getDrivers'),
-    path('api/drivers/logout', DriversController.logOutDrivers, name='logout'),
-    
     #trips
     path('api/trips/add', TripsController.addTrips, name='addTrips'),
     path('api/trips', TripsController.getTrips, name='getTrips'),

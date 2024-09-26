@@ -90,14 +90,19 @@ class UserController(View):
                             """,
                             [str(uuid), office_id, name, email, password, phone, gender, role]
                         )
-                 return JsonResponse({'message': 'User created successfully!'})
+                 return JsonResponse({
+                     'status': 200,
+                     'message': 'User created successfully!'})
              except Exception as e:
                     response = {
                     'message': 'Error creating user',
                     'error': str(e)
               }
              return JsonResponse(response, status=400)  
-         return JsonResponse({'message': 'Invalid request method'}, status=405)
+         return JsonResponse({
+             'status':405,
+             'message': 'Invalid request method'},
+              status=405)
 
      @staticmethod
      @csrf_exempt
@@ -112,7 +117,9 @@ class UserController(View):
              password = data.get('password')
      
              if not identifier or not password:
-                 return JsonResponse({'message': 'Email/NIK dan password harus diisi'}, status=400)
+                 return JsonResponse({
+                     'status':400,
+                     'message': 'Email/NIK dan password harus diisi'}, status=400)
      
              print(f"Identifier dari request: {identifier}")
      
@@ -143,10 +150,20 @@ class UserController(View):
                          'token': str(tokens)
                      })
                  else:
-                     return JsonResponse({'message': 'Password salah'}, status=400)
+                     return JsonResponse({
+                         'status':400,
+                         'message': 'Password salah'},
+                          status=400)
              else:
-                 return JsonResponse({'message': 'Email/NIK salah'}, status=400)
-         return JsonResponse({'message': 'Invalid request method'}, status=405)
+                 return JsonResponse({
+                     'status':400,
+                     'message': 'Email/NIK salah'},
+                      status=400)
+             
+         return JsonResponse({
+             'status':405,
+             'message': 'Invalid request method'},
+              status=405)
 
      
      #getUser
@@ -218,7 +235,9 @@ class UserController(View):
             }
             return JsonResponse(response, status=400)
         
-        return JsonResponse({'message': 'Invalid request method'}, status=405)
+        return JsonResponse({
+            'status':405,
+            'message': 'Invalid request method'}, status=405)
         
      #getUserByToken
      @jwtRequired
@@ -254,7 +273,9 @@ class UserController(View):
                        'error': str(e)
                       }
                 return JsonResponse(response, status=400)
-         return JsonResponse({'message': 'Invalid request method'}, status=405)
+         return JsonResponse({
+             'status':405,
+             'message': 'Invalid request method'}, status=405)
   
      @jwtRequired
      @csrf_exempt  
