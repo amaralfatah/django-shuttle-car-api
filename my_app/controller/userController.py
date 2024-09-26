@@ -28,9 +28,24 @@ class UserController(View):
                  password = make_password(data.get('password')) 
                  phone = data.get('phone')
                  role = data.get('role')
+
+                 if role == 3 and not nik:
+                    return JsonResponse({
+                        'status': 400,
+                        'message': 'NIK is required for role Driver'
+                        }, status=400)
              
                  with connection.cursor() as cursor:
-                    # Jika 'nik' tidak ada, masukkan NULL secara eksplisit
+
+                    cursor.execute("SELECT id FROM users WHERE email = %s", [email])
+                    existing_user = cursor.fetchone()
+                
+                    if existing_user:
+                        return JsonResponse({
+                            'status': 409,
+                            'message': 'Email already registered'}
+                            , status=409)
+                    
                     if nik:
                         cursor.execute(
                             """
