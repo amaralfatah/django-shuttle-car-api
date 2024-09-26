@@ -27,42 +27,68 @@ class UserController(View):
                  email = data.get('email')
                  password = make_password(data.get('password')) 
                  phone = data.get('phone')
+                 gender =  data.get('gender')
                  role = data.get('role')
 
+                 # Validasi length NIK
+                 if nik and len(nik) != 16:
+                     return JsonResponse({
+                         'status': 400,
+                         'message': 'NIK must be 16 digits'
+                     }, status=400)
+
+                 # Validasi role
                  if role == 3 and not nik:
                     return JsonResponse({
                         'status': 400,
                         'message': 'NIK is required for role Driver'
                         }, status=400)
+                  
              
                  with connection.cursor() as cursor:
 
-                    cursor.execute("SELECT id FROM users WHERE email = %s", [email])
+                    cursor.execute(
+                        "SELECT nik, email, phone FROM users WHERE nik = %s OR email = %s OR phone = %s", 
+                        [nik, email, phone]
+                    )
                     existing_user = cursor.fetchone()
                 
                     if existing_user:
-                        return JsonResponse({
-                            'status': 409,
-                            'message': 'Email already registered'}
-                            , status=409)
-                    
+                        if existing_user[0] == nik:
+                            return JsonResponse({
+                                'status': 409,
+                                'message': 'NIK already registered'
+                            }, status=409)
+                
+                        if existing_user[1] == email:
+                            return JsonResponse({
+                                'status': 409,
+                                'message': 'Email already registered'
+                            }, status=409)
+                        
+                        if existing_user[2] == phone:
+                            return JsonResponse({
+                                'status': 409,
+                                'message': 'Phone number already registered'
+                            }, status=409)
+                                                    
                     if nik:
                         cursor.execute(
                             """
                             INSERT INTO users 
-                            (uuid, nik, office_id, name, email, password, phone, role)
-                            VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                            (uuid, nik, office_id, name, email, password, phone, gender, role)
+                            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
                             """,
-                            [str(uuid), nik, office_id, name, email, password, phone, role]
+                            [str(uuid), nik, office_id, name, email, password, phone, gender, role]
                         )
                     else:
                         cursor.execute(
                             """
                             INSERT INTO users 
-                            (uuid, nik, office_id, name, email, password, phone, role)
-                            VALUES (%s, NULL, %s, %s, %s, %s, %s, %s)
+                            (uuid, nik, office_id, name, email, password, phone, gender, role)
+                            VALUES (%s, NULL, %s, %s, %s, %s, %s, %s, %s)
                             """,
-                            [str(uuid), office_id, name, email, password, phone, role]
+                            [str(uuid), office_id, name, email, password, phone, gender, role]
                         )
                  return JsonResponse({'message': 'User created successfully!'})
              except Exception as e:
