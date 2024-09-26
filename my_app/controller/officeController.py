@@ -21,7 +21,10 @@ class OfficeController(View):
                     return responseBlackListToken
                 
                 if request.status_user != 'admin':
-                    return JsonResponse({'warning': 'maaf kamu tidak memimiki akses karena ini khusus admin'}, status=403)
+                    return JsonResponse({
+                            "status": 403,
+                            "message": "maaf kamu tidak memiliki akses"
+                        }, status=403)
 
                 data = json.loads(request.body.decode('utf-8'))
                 uuid = Uuid.setUuid(request)
@@ -59,7 +62,10 @@ class OfficeController(View):
                     return responseBlackListToken
                 
                 if request.role_user != 'admin':
-                    return JsonResponse({'warning': 'maaf kamu tidak memimiki akses karena ini khusus admin'}, status=403)
+                        return JsonResponse({
+                            "status": 403,
+                            "message": "maaf kamu tidak memiliki akses"
+                        }, status=403)
                 
                 with connection.cursor() as cursor:
                     cursor.execute("SELECT * FROM offices")
@@ -87,7 +93,10 @@ class OfficeController(View):
                     return responseBlackListToken
                 
                 if request.status_user != 'admin':
-                    return JsonResponse({'warning': 'maaf kamu tidak memimiki akses karena ini khusus admin'}, status=403)
+                     return JsonResponse({
+                         "status": 403,
+                         "message": "maaf kamu tidak memiliki akses"
+                     }, status=403)
                 
                 data = json.loads(request.body.decode('utf-8'))
                 name = data.get('name')
@@ -122,7 +131,10 @@ class OfficeController(View):
                  return responseBlackListToken
              
              if request.status_user != 'admin':
-                 return JsonResponse({'warning': 'maaf kamu tidak memimiki akses karena ini khusus admin'}, status=403)
+                    return JsonResponse({
+                        "status": 403,
+                        "message": "maaf kamu tidak memiliki akses"
+                    }, status=403)
 
              with connection.cursor() as cursor:
                 cursor.execute("DELETE FROM offices WHERE uuid = %s", [uuid])

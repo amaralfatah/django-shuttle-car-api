@@ -441,7 +441,7 @@ class UserController(View):
                  with connection.cursor() as cursor:
                          
                      cursor.execute("""
-                         SELECT COUNT(*) FROM blacklist_token WHERE id_user = %s
+                         SELECT COUNT(*) FROM blacklist_token WHERE user_id = %s
                         """, [userId])
                      count = cursor.fetchone()[0]
 
@@ -449,12 +449,12 @@ class UserController(View):
                           cursor.execute("""
                         UPDATE blacklist_token 
                         SET token = %s
-                        WHERE id_user = %s
+                        WHERE user_id = %s
                        """, [token, userId])
                           message = 'User updated successfully!'
                      else:
                          cursor.execute("""
-                        INSERT INTO blacklist_token (id_user, token) 
+                        INSERT INTO blacklist_token (user_id, token) 
                         VALUES (%s, %s)
                         """, [userId, token])
                          message = 'User created successfully!'
