@@ -92,7 +92,7 @@ class UserController(View):
      
              with connection.cursor() as cursor:
                  cursor.execute("""
-                     SELECT id, email, password, role FROM users 
+                     SELECT uuid, email, password, role FROM users 
                      WHERE email = %s OR nik = %s
                  """, [identifier, identifier])
                  user = cursor.fetchone()
@@ -102,7 +102,10 @@ class UserController(View):
              if user:
                  if check_password(password, user[2]):
                      jwt_auth = JWTAuth()
-                     tokens = jwt_auth.encode({'id': user[0], 'role': user[3]})
+                     tokens = jwt_auth.encode({
+                         'uuid': user[0],
+                         'role': user[3]
+                         })
      
                      with connection.cursor() as cursor:
                          cursor.execute("UPDATE users SET token = %s WHERE email = %s", [str(tokens), user[1]])
@@ -228,10 +231,11 @@ class UserController(View):
   
      @jwtRequired
      @csrf_exempt  
-     def updateProfile(request, uuid):
+     def updateProfile(request):
          if request.method == 'POST':
              try:
-                 idUser = request.user_id  
+                 idUser = request.uuid 
+
                  name = request.POST.get('name')
                  print("Name from form-data:", request.POST.get('name'))
                  print("Photo from form-data:", request.FILES.get('photo'))
@@ -400,7 +404,7 @@ class UserController(View):
          if request.method == 'POST':
              try:
                  token = request.token
-                 userId = request.user_id
+                 userId = request.uuid
 
                  if not token:
                         return JsonResponse({'error': 'Token is missing'}, status=400)

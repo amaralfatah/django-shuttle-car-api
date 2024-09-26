@@ -23,7 +23,6 @@ class OfficeController(View):
                 if request.status_user != 'admin':
                     return JsonResponse({'warning': 'maaf kamu tidak memimiki akses karena ini khusus admin'}, status=403)
 
-
                 data = json.loads(request.body.decode('utf-8'))
                 uuid = Uuid.setUuid(request)
                 name = data.get('name')
@@ -59,7 +58,7 @@ class OfficeController(View):
                 if responseBlackListToken:
                     return responseBlackListToken
                 
-                if request.status_user != 'admin':
+                if request.role_user != 'admin':
                     return JsonResponse({'warning': 'maaf kamu tidak memimiki akses karena ini khusus admin'}, status=403)
                 
                 with connection.cursor() as cursor:
