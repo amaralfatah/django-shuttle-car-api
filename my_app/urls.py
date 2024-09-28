@@ -4,6 +4,7 @@ from .controller.userController import UserController
 from .controller.tripsController import TripsController
 from .controller.vehiclesController import VehiclesController
 from .controller.officeController import OfficeController
+from .controller.pickUpPointController import PickUpPointController
 from .helper.sendEmail import SendEmail
 from .controller.forgotPassword import ForgotPassword
 from .helper.uploadPhoto import readImage
@@ -48,6 +49,13 @@ urlpatterns = [
     path('api/office', OfficeController.getOffice, name='getOffice'),
     path('api/office/<str:uuid>', OfficeController.updateOffice, name='updateOffice'),
     path('api/office/<str:uuid>', OfficeController.deleteOffice, name='deleteOffice'),
+
+    # pickUpPoint
+    path('api/pickUpPoint/add', PickUpPointController.addPickupPoint, name='addPickUpPoint'),
+    path('api/pickUpPoint', PickUpPointController.getPickUpPoint, name='getPickUpPoint'),
+    path('api/pickUpPoint/<str:uuid>', PickUpPointController.updatePickupPointByUuid, name='updatePickUpPoint'),
+    path('api/pickUpPoint/delete/<str:uuid>', PickUpPointController.deletePickUpPointByUuid, name='deletePickUpPoint'),
+
 
     # send email
     path('api/sendEmail', SendEmail.sendEmail, name='sendEmail'),

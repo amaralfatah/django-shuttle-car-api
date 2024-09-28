@@ -115,7 +115,7 @@ class VehiclesController(View):
                 offset = (page - 1) * limit
 
                 if page <= 0:
-                   return JsonResponse({'status': 404, 'message': 'Page tidak ada'}, status=404)
+                   return JsonResponse({'status': 404, 'message': 'Page does not exist'}, status=404)
     
                 with connection.cursor() as cursor:
                     cursor.execute(f"SELECT * FROM vehicles ORDER BY id ASC LIMIT {limit} OFFSET {offset}")

@@ -49,7 +49,6 @@ class TripsController(View):
             'status':405,
             'message': 'Invalid request method'}, status=405)
 
-    # Get trips
     @jwtRequired
     @staticmethod
     @csrf_exempt
@@ -63,15 +62,13 @@ class TripsController(View):
                     return responseBlackListToken
                   
                 page = int(request.GET.get('page', 1))
-                limit = int(request.GET.get('limit')) 
-
-
-                # Offset calculation
+                limit = int(request.GET.get('limit', 10))  # Default limit jika tidak disediakan
+    
+                # Perhitungan offset
                 offset = (page - 1) * limit
-
+    
                 if page <= 0:
                    return JsonResponse({'status': 404, 'message': 'Page tidak ada'}, status=404)
-
     
                 with connection.cursor() as cursor:
                     cursor.execute(f"""
@@ -88,11 +85,10 @@ class TripsController(View):
                             users.nik, 
                             users.name AS user_name, 
                             users.email, 
-                            users.password, 
                             users.birth_date, 
                             users.role,
                             users.photo, 
-                            users.token,
+                            trips.id AS trip_id,
                             trips.uuid AS trip_uuid,
                             trips.date, 
                             trips.origin_name, 
@@ -100,55 +96,70 @@ class TripsController(View):
                             trips.origin_long, 
                             trips.dest_name, 
                             trips.dest_lat, 
-                            trips.dest_long 
+                            trips.dest_long,
+                            pickup_point.id AS pickup_id,
+                            pickup_point.uuid AS pickup_uuid,
+                            pickup_point.name_location AS pickup_name,
+                            pickup_point.latitude AS pickup_latitude,
+                            pickup_point.longitude AS pickup_longitude
                         FROM 
                             trips
                         INNER JOIN 
                             vehicles ON trips.vehicle_id = vehicles.id
                         INNER JOIN 
                             users ON trips.user_id = users.id
+                        LEFT JOIN 
+                            pickup_point ON trips.id = pickup_point.trips_id 
                         ORDER BY 
-                            trips.id ASC
+                            trips.id ASC, pickup_point.id ASC 
                         LIMIT {limit} OFFSET {offset}
                     """)
     
                     columns = [col[0] for col in cursor.description]
                     rows = [dict(zip(columns, row)) for row in cursor.fetchall()]
-                    
-                    trips = []
+    
+                    trips = {}
                     for row in rows:
-                        trip = {
-                            'uuid': row['trip_uuid'],
-                            'date': row['date'],
-                            'origin_name': row['origin_name'],
-                            'origin_lat': row['origin_lat'],
-                            'origin_long': row['origin_long'],
-                            'dest_name': row['dest_name'],
-                            'dest_lat': row['dest_lat'],
-                            'dest_long': row['dest_long'],
-                            'vehicles': {
-                                'uuid': row['vehicle_uuid'],
-                                'name': row['name'],
-                                'type': row['type'],
-                                'plate': row['plate'],
-                                'latitude': row['latitude'],
-                                'longitude': row['longitude'],
-                                'last_seen': row['last_seen'],
-                                'status': row['status'],
-                            } if row['vehicle_uuid'] != None else {},
-                            'user': {
-                                'uuid': row['drivers_uuid'],
-                                'nik': row['nik'],
-                                'name': row['user_name'],
-                                'email': row['email'],
-                                'birth_date': row['birth_date'],
-                                'role': row['role'],
-                                'photo': row['photo'],
-                            }if row['drivers_uuid'] != None else {},
-                            
-                        }
-                        
-                        trips.append(trip)
+                        trip_id = row['trip_id']
+                        if trip_id not in trips:
+                            trips[trip_id] = {
+                                'date': row['date'],
+                                'origin_name': row['origin_name'],
+                                'origin_lat': row['origin_lat'],
+                                'origin_long': row['origin_long'],
+                                'dest_name': row['dest_name'],
+                                'dest_lat': row['dest_lat'],
+                                'dest_long': row['dest_long'],
+                                'vehicles': {
+                                    'uuid': row['vehicle_uuid'],
+                                    'name': row['name'],
+                                    'type': row['type'],
+                                    'plate': row['plate'],
+                                    'latitude': row['latitude'],
+                                    'longitude': row['longitude'],
+                                    'last_seen': row['last_seen'],
+                                    'status': row['status'],
+                                },
+                                'driver': {
+                                    'uuid': row['drivers_uuid'],
+                                    'nik': row['nik'],
+                                    'name': row['user_name'],
+                                    'email': row['email'],
+                                    'birth_date': row['birth_date'],
+                                    'role': row['role'],
+                                    'photo': row['photo'],
+                                },
+                                'pickup_points': []
+                            }
+    
+                        if row['pickup_id']:
+                            trips[trip_id]['pickup_points'].append({
+                                'uuid': row['pickup_uuid'],
+                                'name_location': row['pickup_name'],
+                                'latitude': row['pickup_latitude'],
+                                'longitude': row['pickup_longitude'],
+                            })
+
     
                     # Mendapatkan total count untuk pagination
                     cursor.execute("SELECT COUNT(*) FROM trips")
@@ -158,7 +169,7 @@ class TripsController(View):
                     'status': 200,
                     'count': len(trips),
                     'totalCount': total_count,
-                    'response': trips
+                    'response': list(trips.values()) 
                 })
             except Exception as e:
                 response = {
@@ -166,10 +177,12 @@ class TripsController(View):
                     'error': str(e)
                 }
                 return JsonResponse(response, status=400)
-        
+    
         return JsonResponse({
-            'status':405,
-            'message': 'Invalid request method'}, status=405)
+            'status': 405,
+            'message': 'Invalid request method'
+        }, status=405)
+    
 
 
     #delete trips
@@ -193,6 +206,32 @@ class TripsController(View):
                 response = {
                  'status':400,
                  'message': 'uuid tidak ada',
+                 'error': str(e)
+                }
+                return JsonResponse(response, status = 400)
+           
+
+    #delete vehicles
+    @jwtRequired
+    @csrf_exempt
+    def deletePickUpPointByUuid(request, uuid):
+        if request.method == 'DELETE':
+           try:
+              
+              token = request.token  
+              responseBlackListToken = BlacklistToken.check_and_handle_blacklisted_token(token)
+              if responseBlackListToken:
+                  return responseBlackListToken
+              
+              with connection.cursor() as cursor:
+                  cursor.execute("DELETE FROM vehicles WHERE uuid = %s", [uuid])
+                  return JsonResponse({
+                      'status' : 200,
+                      'message' : 'succes delete vehicle',
+                    })
+           except Exception as e:
+                response = {
+                 'message': 'id tidak ada',
                  'error': str(e)
                 }
                 return JsonResponse(response, status = 400)

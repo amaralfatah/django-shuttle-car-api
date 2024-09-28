@@ -36,6 +36,14 @@ class UserController(View):
                          'status': 400,
                          'message': 'NIK must be 16 digits'
                      }, status=400)
+                 
+
+                 # Validasi untuk role 1 dan 2
+                 if role in [1, 2] and nik:
+                     return JsonResponse({
+                         'status': 400,
+                         'message': 'You do not need to enter NIK for this role'
+                     }, status=400)
 
                  # Validasi role
                  if role == 3 and not nik:
@@ -181,7 +189,7 @@ class UserController(View):
                 if request.role_user != 'admin':
                     return JsonResponse({
                         'status' : 403,
-                        'message': 'maaf kamu tidak memiliki akses'
+                        'message': 'sorry you dont have access'
                         }, status=403)
 
                 page = int(request.GET.get('page', 1))
@@ -191,7 +199,7 @@ class UserController(View):
                 offset = (page - 1) * limit
 
                 if page <= 0:
-                   return JsonResponse({'status': 404, 'message': 'Page tidak ada'}, status=404)
+                   return JsonResponse({'status': 404, 'message': 'Page does not exist'}, status=404)
     
                 with connection.cursor() as cursor:
                     if role:
