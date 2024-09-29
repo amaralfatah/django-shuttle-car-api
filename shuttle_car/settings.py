@@ -28,14 +28,19 @@ DEBUG = True
 ALLOWED_HOSTS = [
     '127.0.0.1',
     'localhost',
-    '04d1-36-74-212-115.ngrok-free.app',
+    '1bf3-36-73-187-168.ngrok-free.app',
+    '10.0.2.2'
 ]
 
 # cors
 CORS_ALLOWED_ORIGINS = [
     'http://localhost:3000', 
-    'http://127.0.0.1:3000'
+    'http://127.0.0.1:3000',
+    'http://10.0.2.2:8000',
+    'https://1bf3-36-73-187-168.ngrok-free.app',
 ]
+
+CORS_ALLOW_CREDENTIALS = True 
 
 # Ensure that Authorization header is allowed
 CORS_ALLOW_HEADERS = [
@@ -72,14 +77,14 @@ REST_FRAMEWORK = {
 }
 
 MIDDLEWARE = [
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
-    'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'corsheaders.middleware.CorsMiddleware',
+    'django.middleware.clickjacking.XFrameOptionsMiddleware'
 ]
 
 ROOT_URLCONF = 'shuttle_car.urls'

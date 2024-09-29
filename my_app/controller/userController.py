@@ -153,6 +153,7 @@ class UserController(View):
                          cursor.execute("UPDATE users SET token = %s WHERE uuid = %s", [str(tokens), user[1]])
      
                      return JsonResponse({
+                         'status': 200,
                          'message': 'Login berhasil',
                          'role': user[3],
                          'token': str(tokens)

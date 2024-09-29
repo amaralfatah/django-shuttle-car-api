@@ -70,12 +70,37 @@ class OfficeController(View):
                             "message": "maaf kamu tidak memiliki akses"
                         }, status=403)
                 
+                page = int(request.GET.get('page', 1))
+                limit = int(request.GET.get('limit')) 
+
+                offset = (page - 1) * limit
+
+                if page <= 0:
+                   return JsonResponse({'status': 404, 'message': 'Page does not exist'}, status=404)
+    
                 with connection.cursor() as cursor:
-                    cursor.execute("SELECT * FROM offices")
+                    cursor.execute(f"SELECT * FROM offices ORDER BY id ASC LIMIT {limit} OFFSET {offset}")
                     columns = [col[0] for col in cursor.description]
                     rows = [dict(zip(columns, row)) for row in cursor.fetchall()]
+                    data = list(rows)
+                    count = len(data)
 
-                    return JsonResponse(list(rows), safe=False)
+                    cursor.execute("SELECT COUNT(*) FROM offices")
+                    total_count = cursor.fetchone()[0]
+
+                    return JsonResponse({
+                        'status' : 200,
+                        'count' : count,
+                        'totalCount' : total_count,
+                        'data' : data})
+
+                #hidden
+                fields_to_hide = ['id']
+                for row in data:
+                    for field in fields_to_hide:
+                           row.pop(field, None) 
+                return JsonResponse(list(rows), safe=False)
+            
             except Exception as e:
                response = {
                  'status':400,

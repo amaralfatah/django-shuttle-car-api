@@ -5,6 +5,8 @@ from .controller.tripsController import TripsController
 from .controller.vehiclesController import VehiclesController
 from .controller.officeController import OfficeController
 from .controller.pickUpPointController import PickUpPointController
+from .controller.destinationRiderController import DestinationRiderController
+from .controller.vehicleRiderController import VehicleRiderController
 from .helper.sendEmail import SendEmail
 from .controller.forgotPassword import ForgotPassword
 from .helper.uploadPhoto import readImage
@@ -56,7 +58,16 @@ urlpatterns = [
     path('api/pickUpPoint/<str:uuid>', PickUpPointController.updatePickupPointByUuid, name='updatePickUpPoint'),
     path('api/pickUpPoint/delete/<str:uuid>', PickUpPointController.deletePickUpPointByUuid, name='deletePickUpPoint'),
 
+    # destinationRider 
+    path('api/destinationRider/add', DestinationRiderController.addDestinationRider, name='addDestinationRider'),
+    path('api/destinationRider', DestinationRiderController.getDestinationRider, name='getDestinationRider'),
 
+    # vehicleRider
+    path('api/vehiclesRider/add', VehicleRiderController.addVehicleRider, name='addVehicleRider'),
+    path('api/vehiclesRider', VehicleRiderController.getVehicleRider, name='getVehicleRider'),
+    path('api/vehiclesRider/update/<str:uuid>', VehicleRiderController.updateVehiclesRiderByUuid, name='updateVehicleRider'),
+    path('api/vehiclesRider/delete/<str:uuid>', VehicleRiderController.deleteVehiclesRiderByUuid, name='deleteVehicleRider'),
+    
     # send email
     path('api/sendEmail', SendEmail.sendEmail, name='sendEmail'),
 
