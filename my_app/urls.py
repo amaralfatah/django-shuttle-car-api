@@ -58,15 +58,18 @@ urlpatterns = [
     path('api/pickUpPoint/<str:uuid>', PickUpPointController.updatePickupPointByUuid, name='updatePickUpPoint'),
     path('api/pickUpPoint/delete/<str:uuid>', PickUpPointController.deletePickUpPointByUuid, name='deletePickUpPoint'),
 
-    # destinationRider 
-    path('api/destinationRider/add', DestinationRiderController.addDestinationRider, name='addDestinationRider'),
-    path('api/destinationRider', DestinationRiderController.getDestinationRider, name='getDestinationRider'),
-
-    # vehicleRider
+        # vehicleRider
     path('api/vehiclesRider/add', VehicleRiderController.addVehicleRider, name='addVehicleRider'),
     path('api/vehiclesRider', VehicleRiderController.getVehicleRider, name='getVehicleRider'),
     path('api/vehiclesRider/update/<str:uuid>', VehicleRiderController.updateVehiclesRiderByUuid, name='updateVehicleRider'),
     path('api/vehiclesRider/delete/<str:uuid>', VehicleRiderController.deleteVehiclesRiderByUuid, name='deleteVehicleRider'),
+
+    # destinationRider 
+    path('api/destinationRider/add', DestinationRiderController.addDestinationRider, name='addDestinationRider'),
+    path('api/destinationRider', DestinationRiderController.getDestinationRider, name='getDestinationRider'),
+    path('api/destinationRider/update/<str:uuid>', DestinationRiderController.updateDestinationRiderByUuid, name='updateDestinationRider'),
+    path('api/destinationRider/delete/<str:uuid>', DestinationRiderController.deleteDestinationRiderByUuid, name='deleteDestinationRider'),
+
     
     # send email
     path('api/sendEmail', SendEmail.sendEmail, name='sendEmail'),
