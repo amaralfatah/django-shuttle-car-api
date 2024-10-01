@@ -34,7 +34,7 @@ class PickUpPointController(View):
                 name_location = data.get('name_location')
                 latitude = data.get('latitude')
                 longitude = data.get('longitude')
-                trip_id = data.get('trip_id')
+                trips_uuid = data.get('trips_uuid')
                 
                 # Validasi input
                 if not name_location or not latitude or not longitude:
@@ -46,8 +46,8 @@ class PickUpPointController(View):
                 # Menyimpan data ke database
                 with connection.cursor() as cursor:
                     cursor.execute(
-                        'INSERT INTO pickup_point (trips_id, uuid, name_location, latitude, longitude) VALUES (%s, %s, %s, %s, %s)',
-                        [trip_id, str(uuid), name_location, latitude, longitude]
+                        'INSERT INTO pickup_point (trips_uuid, uuid, name_location, latitude, longitude) VALUES (%s, %s, %s, %s, %s)',
+                        [trips_uuid, str(uuid), name_location, latitude, longitude]
                     )
                     return JsonResponse({
                         'status': 200,
@@ -65,8 +65,8 @@ class PickUpPointController(View):
             'status': 405,
             'message': 'Invalid request method'},
             status=405)
+        
     
-
     @jwtRequired
     @staticmethod
     @csrf_exempt
@@ -74,53 +74,63 @@ class PickUpPointController(View):
         if request.method == 'GET':
             try:
                 token = request.token
-
-                responseBlackListToken = BlacklistToken.check_and_handle_blacklisted_token(token)
-                if responseBlackListToken:
-                    return responseBlackListToken
-                
-                page = int(request.GET.get('page', 1))
-                limit = int(request.GET.get('limit')) 
-
+    
+                if BlacklistToken.check_and_handle_blacklisted_token(token):
+                    return BlacklistToken.check_and_handle_blacklisted_token(token)
+    
+                page = max(int(request.GET.get('page', 1)), 1)
+                limit = int(request.GET.get('limit', 10))
+                search_query = request.GET.get('search', '')
+    
                 offset = (page - 1) * limit
-
-                if page <= 0:
-                   return JsonResponse({'status': 404, 'message': 'Page does not exist'}, status=404)
+                search_condition = "WHERE name_location LIKE %s" if search_query else ""
+                search_value = f"%{search_query}%" if search_query else None
     
                 with connection.cursor() as cursor:
-                    cursor.execute(f"SELECT * FROM pickup_point ORDER BY id ASC LIMIT {limit} OFFSET {offset}")
-                    columns = [col[0] for col in cursor.description]
-                    rows = [dict(zip(columns, row)) for row in cursor.fetchall()]
-                    data = list(rows)
-                    count = len(data)
-
-                    cursor.execute("SELECT COUNT(*) FROM pickup_point")
+                    # Query untuk menghitung jumlah total hasil yang cocok
+                    cursor.execute(f"""
+                        SELECT COUNT(*) FROM pickup_point 
+                        {search_condition}
+                    """, [search_value] if search_query else [])
                     total_count = cursor.fetchone()[0]
-
-                    # hidden
-                    fields_to_hide = ['id',]
-                    for row in data:
-                        for field in fields_to_hide:
-                            if field in row: 
-                                del row[field]  
-
+    
+                    # Jika tidak ada hasil yang cocok, kembalikan response kosong
+                    if total_count == 0:
+                        return JsonResponse({
+                            'status': 200,
+                            'count': 0,
+                            # 'page': page,
+                            # 'limit': limit,
+                            'totalCount': 0,
+                            'data': []
+                        })
+    
+                    # Query untuk mendapatkan hasil dengan paginasi
+                    cursor.execute(f"""
+                        SELECT * FROM pickup_point 
+                        {search_condition}
+                        ORDER BY id ASC 
+                        LIMIT %s OFFSET %s
+                    """, [search_value, limit, offset] if search_query else [limit, offset])
+    
+                    rows = [dict(zip([col[0] for col in cursor.description], row)) for row in cursor.fetchall()]
+                    for row in rows:
+                        row.pop('id', None)  # Sembunyikan field 'id'
+    
                 return JsonResponse({
-                    'status' : 200,
-                    'count' : count,
-                    'totalCount' : total_count,
-                    'data' : data})
-            
+                    'status': 200,
+                    'count': len(rows),
+                    # 'page': page,
+                    # 'limit': limit,
+                    'totalCount': total_count,
+                    'data': rows
+                })
+    
             except Exception as e:
-               response = {
-                    'message': 'Error getData pickUpPoint',
-                    'error': str(e)
-              }
-            return JsonResponse(response, status=400)
-        
-        return JsonResponse({
-            'message': 'Invalid request method', 
-            'response' : 405}
-            , status=405)
+                return JsonResponse({'message': 'Error getData pickUpPoint', 'error': str(e)}, status=400)
+    
+        return JsonResponse({'message': 'Invalid request method', 'response': 405}, status=405)
+
     
 
     @jwtRequired
@@ -138,7 +148,7 @@ class PickUpPointController(View):
                 data = json.loads(request.body.decode('utf-8'))
     
                 # Get updated values from the request data
-                trips_id = data.get('trips_id')
+                trips_uuid = data.get('trips_uuid')
                 name_location = data.get('name_location')
                 latitude = data.get('latitude')
                 longitude = data.get('longitude')
@@ -146,9 +156,9 @@ class PickUpPointController(View):
                 with connection.cursor() as cursor:
                     cursor.execute('''
                         UPDATE pickup_point
-                        SET trips_id = %s, name_location = %s, latitude = %s, longitude = %s
+                        SET trips_uuid = %s, name_location = %s, latitude = %s, longitude = %s
                         WHERE uuid = %s
-                    ''', [trips_id, name_location, latitude, longitude, uuid])
+                    ''', [trips_uuid, name_location, latitude, longitude, uuid])
     
                     return JsonResponse({
                         'status': 200,
