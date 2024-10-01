@@ -106,21 +106,21 @@ class TripsController(View):
                             pp.latitude AS pickup_latitude,
                             pp.longitude AS pickup_longitude,
                         
-                            dr.vehicles_rider_id AS destination_rider_vehicle_id
+                            dr.vehicles_rider_uuid AS destination_rider_vehicle_uuid
                         FROM 
                             (SELECT * FROM trips ORDER BY id ASC LIMIT {limit} OFFSET {offset}) t
                         LEFT JOIN 
-                            destination_rider dr ON t.id = dr.trips_id
+                            destination_rider dr ON t.uuid = dr.trips_uuid
                         LEFT JOIN 
-                            vehicles_rider vr ON dr.vehicles_rider_id = vr.id
+                            vehicles_rider vr ON dr.vehicles_rider_uuid = vr.uuid
                         LEFT JOIN 
-                            vehicles v ON vr.vehicles_id = v.id
+                            vehicles v ON vr.vehicles_uuid = v.uuid
                         LEFT JOIN 
-                            users u ON vr.users_id = u.id
+                            users u ON vr.users_uuid = u.uuid
                         LEFT JOIN 
-                            pickup_point pp ON t.id = pp.trips_id
+                            pickup_point pp ON t.uuid = pp.trips_uuid
                         ORDER BY 
-                            t.id ASC, pp.id ASC  
+                            t.uuid ASC, pp.uuid ASC  
                     """)
         
                     columns = [col[0] for col in cursor.description]

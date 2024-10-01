@@ -25,21 +25,21 @@ class VehicleRiderController(View):
     
                 data = json.loads(request.body.decode('utf-8'))
                 uuid = Uuid.setUuid(request)
-                users_id = data.get('users_id')
-                vehicles_id = data.get('vehicles_id')
+                users_uuid = data.get('users_uuid')
+                vehicles_uuid = data.get('vehicles_uuid')
     
-                if not users_id or not vehicles_id:
+                if not users_uuid or not vehicles_uuid:
                     return JsonResponse({
                         'status': 400,
-                        'message': 'user_id and vehicle_id are required.'
+                        'message': 'user_uuid and vehicle_uuid are required.'
                     }, status=400)
     
                 # Insert data into vehicles_rider table
                 with connection.cursor() as cursor:
                     cursor.execute('''
-                        INSERT INTO vehicles_rider (uuid, users_id, vehicles_id)
+                        INSERT INTO vehicles_rider (uuid, users_uuid, vehicles_uuid)
                         VALUES (%s, %s, %s)
-                    ''', [str(uuid), users_id, vehicles_id])
+                    ''', [str(uuid), users_uuid, vehicles_uuid])
     
                 # Return success response
                 return JsonResponse({
@@ -81,16 +81,16 @@ class VehicleRiderController(View):
                     cursor.execute('''
                         SELECT 
                             vr.uuid AS vehicle_rider_uuid,
-                            v.name AS vehicle_name, v.type AS vehicle_type, v.plate AS vehicle_plate, 
+                            v.uuid AS vehicle_uuid,  v.name AS vehicle_name, v.type AS vehicle_type, v.plate AS vehicle_plate, 
                             v.capacity AS vehicle_capacity, v.latitude AS vehicle_latitude, 
                             v.longitude AS vehicle_longitude, v.last_seen AS vehicle_last_seen, 
                             v.status AS vehicle_status, 
                             u.uuid AS user_uuid, u.name AS user_name, u.email AS user_email, 
-                            u.phone AS user_phone, u.gender AS user_gender
+                            u.phone AS user_phone, u.gender AS user_gender, u.photo AS user_photo, u.role AS role_user
                         FROM vehicles_rider vr
-                        JOIN vehicles v ON vr.vehicles_id = v.id
-                        JOIN users u ON vr.users_id = u.id
-                        ORDER BY vr.id ASC
+                        JOIN vehicles v ON vr.vehicles_uuid = v.uuid
+                        JOIN users u ON vr.users_uuid = u.uuid
+                        ORDER BY vr.uuid ASC
                         LIMIT %s OFFSET %s
                     ''', [limit, offset])
     
@@ -110,20 +110,23 @@ class VehicleRiderController(View):
                         data_list.append({
                             "uuid": row[0],  # vehicle_rider_uuid
                             "vehicles": {
-                                "name": row[1],  # vehicle_name
-                                "type": row[2],  # vehicle_type
-                                "plate": row[3],  # vehicle_plate
-                                "capacity": row[4],  # vehicle_capacity
-                                "latitude": str(row[5]),  # vehicle_latitude
-                                "longitude": str(row[6]),  # vehicle_longitude
-                                "last_seen": row[7],  # vehicle_last_seen
-                                "status": row[8],
+                                "uuid": row[1],
+                                "name": row[2],  
+                                "type": row[3],  
+                                "plate": row[4],  
+                                "capacity": row[5],  
+                                "latitude": str(row[6]),  
+                                "longitude": str(row[7]),  
+                                "last_seen": row[8],  
+                                "status": row[9],
                             "users": {
-                                "uuid": row[9],  # user_uuid
-                                "name": row[10],  # user_name
-                                "email": row[11],  # user_email
-                                "phone": row[12],  # user_phone
-                                "gender": row[13]  # user_gender
+                                "uuid": row[10], 
+                                "name": row[11],  
+                                "email": row[12],  
+                                "phone": row[13],  
+                                "gender": row[14],  
+                                "photo": row[15],
+                                "role": row[16]  
                             } # vehicle_status
                             },
                           
@@ -163,10 +166,10 @@ class VehicleRiderController(View):
                     return responseBlackListToken
     
                 data = json.loads(request.body.decode('utf-8'))
-                users_id = data.get('users_id')
-                vehicles_id = data.get('vehicles_id')
+                users_uuid = data.get('users_uuid')
+                vehicles_uuid = data.get('vehicles_uuid')
     
-                if users_id is None or vehicles_id is None:
+                if users_uuid is None or vehicles_uuid is None:
                     return JsonResponse({
                         'status': 400,
                         'message': 'users_id and vehicles_id are required.'
@@ -175,9 +178,9 @@ class VehicleRiderController(View):
                 with connection.cursor() as cursor:
                     cursor.execute('''
                         UPDATE vehicles_rider
-                        SET users_id = %s, vehicles_id = %s
+                        SET users_uuid = %s, vehicles_uuid = %s
                         WHERE uuid = %s
-                    ''', [users_id, vehicles_id, uuid])
+                    ''', [users_uuid, vehicles_uuid, uuid])
     
                     if cursor.rowcount == 0:
                         return JsonResponse({

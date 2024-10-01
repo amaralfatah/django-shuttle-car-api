@@ -70,18 +70,18 @@ class DestinationRiderController(View):
     
                 with connection.cursor() as cursor:
                     query = """
-                        SELECT dr.uuid AS destination_uuid, dr.trips_id, dr.vehicles_rider_id,
+                        SELECT dr.uuid AS destination_uuid, dr.trips_uuid, dr.vehicles_rider_uuid,
                                t.uuid AS trip_uuid, t.origin_name, t.dest_name, t.date, t.status AS trip_status,
-                               vr.uuid AS vehicles_rider_uuid, vr.users_id, vr.vehicles_id,
+                               vr.uuid AS vehicles_rider_uuid, vr.users_uuid, vr.vehicles_uuid,
                                v.name AS vehicle_name, v.type AS vehicle_type, v.plate AS vehicle_plate, v.capacity,
                                v.latitude AS vehicle_latitude, v.longitude AS vehicle_longitude, v.last_seen, v.status AS vehicle_status,
-                               u.uuid AS user_uuid, u.name AS user_name, u.email AS user_email, u.phone AS user_phone, u.gender AS user_gender
+                               u.uuid AS user_uuid, u.name AS user_name, u.email AS user_email, u.phone AS user_phone, u.gender AS user_gender, u.photo AS user_photo, u.role AS user_role
                         FROM destination_rider dr
-                        LEFT JOIN trips t ON dr.trips_id = t.id
-                        LEFT JOIN vehicles_rider vr ON dr.vehicles_rider_id = vr.id
-                        LEFT JOIN vehicles v ON vr.vehicles_id = v.id
-                        LEFT JOIN users u ON vr.users_id = u.id
-                        ORDER BY dr.id ASC
+                        LEFT JOIN trips t ON dr.trips_uuid = t.uuid
+                        LEFT JOIN vehicles_rider vr ON dr.vehicles_rider_uuid = vr.uuid
+                        LEFT JOIN vehicles v ON vr.vehicles_uuid = v.uuid
+                        LEFT JOIN users u ON vr.users_uuid = u.uuid
+                        ORDER BY dr.uuid ASC
                         LIMIT %s OFFSET %s
                     """
                     cursor.execute(query, [limit, offset])
@@ -117,7 +117,10 @@ class DestinationRiderController(View):
                                     "name": row_dict["user_name"],
                                     "email": row_dict["user_email"],
                                     "phone": row_dict["user_phone"],
-                                    "gender": row_dict["user_gender"]
+                                    "gender": row_dict["user_gender"],
+                                    "photo": row_dict["user_photo"],
+                                    "role": row_dict["user_role"],
+
                                 }
                             } if row_dict["vehicles_rider_uuid"] else None
                         })
@@ -159,21 +162,21 @@ class DestinationRiderController(View):
                     return responseBlackListToken
     
                 data = json.loads(request.body.decode('utf-8'))
-                trips_id = data.get('trips_id')
-                vehicles_rider_id = data.get('vehicles_rider_id')
+                trips_uuid = data.get('trips_uuid')
+                vehicles_rider_uuid = data.get('vehicles_rider_uuid')
     
-                if trips_id is None or vehicles_rider_id is None:
+                if trips_uuid is None or vehicles_rider_uuid is None:
                     return JsonResponse({
                         'status': 400,
-                        'message': 'trips_id and vehicles_rider_id are required.'
+                        'message': 'trips_uuid and vehicles_rider_uuid are required.'
                     }, status=400)
     
                 with connection.cursor() as cursor:
                     cursor.execute('''
                         UPDATE destination_rider
-                        SET trips_id = %s, vehicles_rider_id = %s
+                        SET trips_uuid = %s, vehicles_rider_uuid = %s
                         WHERE uuid = %s
-                    ''', [trips_id, vehicles_rider_id, uuid])
+                    ''', [trips_uuid, vehicles_rider_uuid, uuid])
     
                     if cursor.rowcount == 0:
                         return JsonResponse({
