@@ -117,15 +117,16 @@ class VehicleRiderController(View):
                                 "latitude": str(row[5]),  # vehicle_latitude
                                 "longitude": str(row[6]),  # vehicle_longitude
                                 "last_seen": row[7],  # vehicle_last_seen
-                                "status": row[8]  # vehicle_status
-                            },
+                                "status": row[8],
                             "users": {
                                 "uuid": row[9],  # user_uuid
                                 "name": row[10],  # user_name
                                 "email": row[11],  # user_email
                                 "phone": row[12],  # user_phone
                                 "gender": row[13]  # user_gender
-                            }
+                            } # vehicle_status
+                            },
+                          
                         })
     
                     # Hitung total data
