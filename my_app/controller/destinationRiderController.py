@@ -24,12 +24,12 @@ class DestinationRiderController(View):
                 
                 data = json.loads(request.body.decode('utf-8'))
                 uuid = Uuid.setUuid(request)
-                trips_id = data.get('trips_id')
-                vehicles_rider_id = data.get('vehicles_rider_id')
+                trips_uuid = data.get('trips_uuid')
+                vehicles_rider_uuid = data.get('vehicles_rider_uuid')
     
                 with connection.cursor() as cursor:
-                    cursor.execute('INSERT INTO destination_rider (uuid, trips_id, vehicles_rider_id) VALUES (%s, %s, %s)',
-                                   [str(uuid), trips_id, vehicles_rider_id])
+                    cursor.execute('INSERT INTO destination_rider (uuid, trips_uuid, vehicles_rider_uuid) VALUES (%s, %s, %s)',
+                                   [str(uuid), trips_uuid, vehicles_rider_uuid])
                     return JsonResponse({
                         'status': 200,
                         'message': 'Destination rider created successfully'
@@ -103,6 +103,7 @@ class DestinationRiderController(View):
                             } if row_dict["trip_uuid"] else None,
                             "vehicles_rider": {
                                 "vehicles": {
+                                    "uuid": row_dict["vehicles_rider_uuid"],
                                     "name": row_dict["vehicle_name"],
                                     "type": row_dict["vehicle_type"],
                                     "plate": row_dict["vehicle_plate"],
