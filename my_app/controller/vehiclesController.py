@@ -48,8 +48,6 @@ class VehiclesController(View):
         
         return JsonResponse({'message': 'Invalid request method'}, status=405)
 
-
-
     @jwtRequired
     @csrf_exempt
     def updateVehiclesByUuid(request, uuid):
