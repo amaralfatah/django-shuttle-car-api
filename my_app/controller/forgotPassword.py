@@ -32,9 +32,9 @@ class ForgotPassword(View):
 
                            SendEmail.sendEmail(email=email, message=str(otp))
 
-                       return JsonResponse({'message': 'Email berhasil diverifikasi', 'OTP': otp})
+                       return JsonResponse({'status': 200,  'message': 'Email successfully verified', 'OTP': otp}, status=200)
                     
-                    return JsonResponse({'message': 'Tidak ada email yang cocok'}, status=404)
+                    return JsonResponse({'status': 404,'message': 'Email not found'}, status=404)
 
 
             except Exception as e:

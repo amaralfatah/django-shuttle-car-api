@@ -23,8 +23,6 @@ class TripsController(View):
                 
                 data = json.loads(request.body.decode('utf-8'))
                 uuid = Uuid.setUuid(request)
-                vehicle_id = data.get('vehicle_id')
-                user_id = data.get('user_id')
                 date = datetime.now().isoformat()
                 origin_name = data.get('originName')
                 origin_lat = data.get('originLat')
@@ -35,8 +33,8 @@ class TripsController(View):
                 status = data.get('status')
         
                 with connection.cursor() as cursor:
-                        cursor.execute('INSERT INTO trips (uuid, vehicle_id, user_id, date, origin_name, origin_lat, origin_long, dest_name, dest_lat, dest_long, status) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)',
-                                       [str(uuid), vehicle_id, user_id, date, origin_name, origin_lat, origin_long, dest_name, dest_lat, dest_long, status])
+                        cursor.execute('INSERT INTO trips (uuid, date, origin_name, origin_lat, origin_long, dest_name, dest_lat, dest_long, status) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)',
+                                       [str(uuid), date, origin_name, origin_lat, origin_long, dest_name, dest_lat, dest_long, status])
                     
                 return JsonResponse({'message': 'Trip added successfully'}, status=201)
             except Exception as e:
