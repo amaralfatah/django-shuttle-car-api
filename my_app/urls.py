@@ -38,24 +38,25 @@ urlpatterns = [
     #trips
     path('api/trips/add', TripsController.addTrips, name='addTrips'),
     path('api/trips', TripsController.getTrips, name='getTrips'),
-    path('api/trips/<str:uuid>', TripsController.deleteTripsByUuid, name='deleteTrips'),
+    path('api/tripsByUuid/<str:uuid>', TripsController.getTripByUuid, name='getTripsByUuid'),
+    path('api/trips/delete/<str:uuid>', TripsController.deleteTripsByUuid, name='deleteTrips'),
 
     #vehicles
     path('api/vehicles/add', VehiclesController.addVehicles, name='addVehicles'),
     path('api/vehicles', VehiclesController.getVehicles, name='getVehicles'),
     path('api/vehicles/update/<str:uuid>', VehiclesController.updateVehiclesByUuid, name='updateVehicles'),
-    path('api/vehicles/<str:uuid>', VehiclesController.deleteVehiclesByUuid, name='deleteVehicles'),
+    path('api/vehicles/delete/<str:uuid>', VehiclesController.deleteVehiclesByUuid, name='deleteVehicles'),
     
     #office
     path('api/office/add', OfficeController.addOffice, name='addOffice'),
     path('api/office', OfficeController.getOffice, name='getOffice'),
-    path('api/office/<str:uuid>', OfficeController.updateOffice, name='updateOffice'),
-    path('api/office/<str:uuid>', OfficeController.deleteOffice, name='deleteOffice'),
+    path('api/office/update/<str:uuid>', OfficeController.updateOffice, name='updateOffice'),
+    path('api/office/delete/<str:uuid>', OfficeController.deleteOffice, name='deleteOffice'),
 
     # pickUpPoint
     path('api/pickUpPoint/add', PickUpPointController.addPickupPoint, name='addPickUpPoint'),
     path('api/pickUpPoint', PickUpPointController.getPickUpPoint, name='getPickUpPoint'),
-    path('api/pickUpPoint/<str:uuid>', PickUpPointController.updatePickupPointByUuid, name='updatePickUpPoint'),
+    path('api/pickUpPoint/update/<str:uuid>', PickUpPointController.updatePickupPointByUuid, name='updatePickUpPoint'),
     path('api/pickUpPoint/delete/<str:uuid>', PickUpPointController.deletePickUpPointByUuid, name='deletePickUpPoint'),
 
         # vehicleRider
