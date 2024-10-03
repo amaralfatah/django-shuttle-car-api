@@ -88,18 +88,18 @@ class OfficeController(View):
                     cursor.execute("SELECT COUNT(*) FROM offices")
                     total_count = cursor.fetchone()[0]
 
-                    return JsonResponse({
-                        'status' : 200,
-                        'count' : count,
-                        'totalCount' : total_count,
-                        'data' : data})
-
-                #hidden
-                fields_to_hide = ['id']
-                for row in data:
-                    for field in fields_to_hide:
-                           row.pop(field, None) 
-                return JsonResponse(list(rows), safe=False)
+                    #hidden
+                    fields_to_hide = ['id']
+                    for row in data:
+                        for field in fields_to_hide:
+                               row.pop(field, None) 
+                    return JsonResponse(list(rows), safe=False)
+            
+                return JsonResponse({
+                     'status' : 200,
+                     'count' : count,
+                     'totalCount' : total_count,
+                     'data' : data})
             
             except Exception as e:
                response = {

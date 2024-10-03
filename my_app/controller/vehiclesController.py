@@ -149,6 +149,7 @@ class VehiclesController(View):
             'response' : 405}
             , status=405)
     
+    
     #delete vehicles
     @jwtRequired
     @csrf_exempt
