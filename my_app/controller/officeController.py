@@ -20,11 +20,11 @@ class OfficeController(View):
                 if responseBlackListToken:
                     return responseBlackListToken
                 
-                if request.status_user != 'admin':
+                if request.role_user != 'admin':
                     return JsonResponse({
-                            "status": 403,
-                            "message": "maaf kamu tidak memiliki akses"
-                        }, status=403)
+                        "status": 403,
+                        "message": "Sorry, you do not have access"
+                    }, status=403)
 
                 data = json.loads(request.body.decode('utf-8'))
                 uuid = Uuid.setUuid(request)
@@ -65,10 +65,10 @@ class OfficeController(View):
                     return responseBlackListToken
                 
                 if request.role_user != 'admin':
-                        return JsonResponse({
-                            "status": 403,
-                            "message": "maaf kamu tidak memiliki akses"
-                        }, status=403)
+                    return JsonResponse({
+                        "status": 403,
+                        "message": "Sorry, you do not have access"
+                    }, status=403)
                 
                 page = int(request.GET.get('page', 1))
                 limit = int(request.GET.get('limit')) 
@@ -121,11 +121,11 @@ class OfficeController(View):
                 if responseBlackListToken:
                     return responseBlackListToken
                 
-                if request.status_user != 'admin':
-                     return JsonResponse({
-                         "status": 403,
-                         "message": "maaf kamu tidak memiliki akses"
-                     }, status=403)
+                if request.role_user != 'admin':
+                    return JsonResponse({
+                        "status": 403,
+                        "message": "Sorry, you do not have access"
+                    }, status=403)
                 
                 data = json.loads(request.body.decode('utf-8'))
                 name = data.get('name')
@@ -159,11 +159,11 @@ class OfficeController(View):
              if responseBlackListToken:
                  return responseBlackListToken
              
-             if request.status_user != 'admin':
-                    return JsonResponse({
-                        "status": 403,
-                        "message": "maaf kamu tidak memiliki akses"
-                    }, status=403)
+             if request.role_user != 'admin':
+                 return JsonResponse({
+                     "status": 403,
+                     "message": "Sorry, you do not have access"
+                 }, status=403)
 
              with connection.cursor() as cursor:
                 cursor.execute("DELETE FROM offices WHERE uuid = %s", [uuid])

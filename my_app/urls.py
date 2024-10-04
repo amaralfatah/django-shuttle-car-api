@@ -26,6 +26,7 @@ urlpatterns = [
     path('api/users/updateProfile', UserController.updateProfile, name='update_profile'),
     path('api/users/logout', UserController.logOutUser, name='logout_user'),
     path('api/users/<str:uuid>', UserController.getUserByUuid, name='byUuid'),
+    path('api/searchUsers', UserController.getSearchUserRoleOrName, name='byRole'),
     path('api/users/updateUser/<str:uuid>', UserController.updateUserByUuid, name='byUuid'),
 
     # admin
@@ -46,6 +47,7 @@ urlpatterns = [
     path('api/vehicles', VehiclesController.getVehicles, name='getVehicles'),
     path('api/vehicles/update/<str:uuid>', VehiclesController.updateVehiclesByUuid, name='updateVehicles'),
     path('api/vehicles/delete/<str:uuid>', VehiclesController.deleteVehiclesByUuid, name='deleteVehicles'),
+    path('api/searchVehicles', VehiclesController.getSearchVehiclesByName, name='getSearchVehicles'),
     
     #office
     path('api/office/add', OfficeController.addOffice, name='addOffice'),

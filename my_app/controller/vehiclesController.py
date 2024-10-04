@@ -20,6 +20,12 @@ class VehiclesController(View):
                 if responseBlackListToken:
                     return responseBlackListToken
                 
+                if request.role_user != 'admin':
+                        return JsonResponse({
+                            "status": 403,
+                            "message": "maaf kamu tidak memiliki akses"
+                        }, status=403)
+                
                 data = json.loads(request.body.decode('utf-8'))
                 uuid = Uuid.setUuid(request)
                 name = data.get('name')
@@ -59,6 +65,7 @@ class VehiclesController(View):
                 responseBlackListToken = BlacklistToken.check_and_handle_blacklisted_token(token)
                 if responseBlackListToken:
                     return responseBlackListToken
+                
     
                 data = json.loads(request.body.decode('utf-8'))
     
@@ -106,6 +113,12 @@ class VehiclesController(View):
                 responseBlackListToken = BlacklistToken.check_and_handle_blacklisted_token(token)
                 if responseBlackListToken:
                     return responseBlackListToken
+
+                if request.role_user != 'admin':
+                    return JsonResponse({
+                        "status": 403,
+                        "message": "Sorry, you do not have access"
+                    }, status=403)
                 
                 page = int(request.GET.get('page', 1))
                 limit = int(request.GET.get('limit')) 
@@ -149,6 +162,79 @@ class VehiclesController(View):
             'response' : 405}
             , status=405)
     
+    @jwtRequired
+    @staticmethod
+    @csrf_exempt
+    def getSearchVehiclesByName(request):
+        if request.method == 'GET':
+            try:
+                token = request.token
+    
+
+                responseBlackListToken = BlacklistToken.check_and_handle_blacklisted_token(token)
+                if responseBlackListToken:
+                    return responseBlackListToken
+
+                if request.role_user != 'admin':
+                    return JsonResponse({
+                        "status": 403,
+                        "message": "Sorry, you do not have access"
+                    }, status=403)
+                
+                name = request.GET.get('name') 
+                
+                with connection.cursor() as cursor:
+                    query = "SELECT * FROM vehicles WHERE 1=1"  
+                    params = []
+    
+                    if name:
+                        query += " AND name LIKE %s"
+                        params.append(f"%{name}%")
+    
+
+                    cursor.execute(query, params)
+                    columns = [col[0] for col in cursor.description]
+                    rows = [dict(zip(columns, row)) for row in cursor.fetchall()]
+                    data = list(rows)
+                    count = len(data)
+    
+                    # Get total count of vehicles (with same filter if applied)
+                    count_query = "SELECT COUNT(*) FROM vehicles WHERE 1=1"
+                    count_params = []
+    
+                    if name:
+                        count_query += " AND name LIKE %s"
+                        count_params.append(f"%{name}%")
+    
+                    cursor.execute(count_query, count_params)
+                    total_count = cursor.fetchone()[0]
+    
+                    # Hide sensitive fields if any
+                    fields_to_hide = ['id']
+                    for row in data:
+                        for field in fields_to_hide:
+                            row.pop(field, None)
+    
+                return JsonResponse({
+                    'status': 200,
+                    'count': count,
+                    'totalCount': total_count,
+                    'data': data
+                }, status=200)
+    
+            except Exception as e:
+                response = {
+                    'message': 'Error getting vehicle data',
+                    'error': str(e)
+                }
+                return JsonResponse(response, status=400)
+    
+        return JsonResponse({
+            'message': 'Invalid request method',
+            'status': 405
+        }, status=405)
+
+    
     
     #delete vehicles
     @jwtRequired
@@ -161,6 +247,12 @@ class VehiclesController(View):
               responseBlackListToken = BlacklistToken.check_and_handle_blacklisted_token(token)
               if responseBlackListToken:
                   return responseBlackListToken
+              
+              if request.role_user != 'admin':
+                  return JsonResponse({
+                      "status": 403,
+                      "message": "Sorry, you do not have access"
+                  }, status=403)
               
               with connection.cursor() as cursor:
                   cursor.execute("DELETE FROM vehicles WHERE uuid = %s", [uuid])

@@ -259,7 +259,7 @@ class UserController(View):
                 responseBlackListToken = BlacklistToken.check_and_handle_blacklisted_token(token)
                 if responseBlackListToken:
                     return responseBlackListToken
-            
+
         
                 with connection.cursor() as cursor:
                        cursor.execute("SELECT * FROM users WHERE token = %s", [token])
@@ -432,6 +432,90 @@ class UserController(View):
          return JsonResponse({'message': 'Invalid request method'}, status=405)
 
 
+     # get user by role
+     @jwtRequired
+     @csrf_exempt
+     def getSearchUserRoleOrName(request):
+         if request.method == 'GET':
+             try:    
+                 token = request.token
+     
+                 responseBlackListToken = BlacklistToken.check_and_handle_blacklisted_token(token)
+                 if responseBlackListToken:
+                     return responseBlackListToken
+                 
+                 if request.role_user != 'admin':
+                     return JsonResponse({
+                         'status' : 403,
+                         'message': 'Sorry, you don\'t have access'
+                     }, status=403)
+     
+                 # Get search parameters
+                 role = request.GET.get('role')
+                 name = request.GET.get('name')
+     
+                 with connection.cursor() as cursor:
+                     query = "SELECT * FROM users WHERE 1=1"
+                     params = []
+     
+                     if role:
+                         query += " AND role = %s"
+                         params.append(role)
+                     
+                     if name:
+                         query += " AND name LIKE %s"
+                         params.append(f"%{name}%")
+     
+                     query += " ORDER BY id ASC" 
+     
+                     cursor.execute(query, params)
+                     columns = [col[0] for col in cursor.description]
+                     rows = [dict(zip(columns, row)) for row in cursor.fetchall()]
+                     data = list(rows)
+                     count = len(data)
+                     
+                     # Hide sensitive fields
+                     fields_to_hide = ['id', 'token', 'password', 'otp']
+                     for row in data:
+                         for field in fields_to_hide:
+                             row.pop(field, None)
+     
+                     # Count total records with the same filters
+                     count_query = "SELECT COUNT(*) FROM users WHERE 1=1"
+                     count_params = []
+
+
+                     # result count role and name
+                     if role:
+                         count_query += " AND role = %s"
+                         count_params.append(role)
+     
+                     if name:
+                         count_query += " AND name LIKE %s"
+                         count_params.append(f"%{name}%")
+     
+                     cursor.execute(count_query, count_params)
+                     total_count = cursor.fetchone()[0]
+     
+                 return JsonResponse({
+                     'status': 200,
+                     'count': count,
+                     'totalCount': total_count,
+                     'data': data
+                 }, status=200)
+             
+             except Exception as e:
+                 response = {
+                     'message': 'Error getting user',
+                     'error': str(e)
+                 }
+                 return JsonResponse(response, status=400)
+         
+         return JsonResponse({
+             'status': 405,
+             'message': 'Invalid request method'}, status=405)
+     
+     
      # delete user
      @jwtRequired
      @csrf_exempt 
