@@ -291,7 +291,7 @@ class UserController(View):
      def updateProfile(request):
          if request.method == 'POST':
              try:
-                 idUser = request.uuid 
+                 uuidUser = request.uuid 
 
                  name = request.POST.get('name')
                  print("Name from form-data:", request.POST.get('name'))
@@ -312,9 +312,9 @@ class UserController(View):
                  with connection.cursor() as cursor:
                      if photo_to_save:
                          cursor.execute("UPDATE users SET name = %s, photo = %s WHERE uuid = %s",
-                                        (name, photo_to_save, idUser))
+                                        (name, photo_to_save, uuidUser))
                      else:
-                         cursor.execute("UPDATE users SET name = %s WHERE id = %s", (name, idUser))
+                         cursor.execute("UPDATE users SET name = %s WHERE uuid = %s", (name, uuidUser))
      
                      updated_rows = cursor.rowcount
      
