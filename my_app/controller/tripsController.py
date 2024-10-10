@@ -47,13 +47,12 @@ class TripsController(View):
             'status':405,
             'message': 'Invalid request method'}, status=405)
 
-    @jwtRequired
     @staticmethod
     @csrf_exempt
     def getTrips(request):
         if request.method == 'GET':
             try:
-                
+
                 page = int(request.GET.get('page', 1))
                 limit = int(request.GET.get('limit', 10))
                 offset = (page - 1) * limit
