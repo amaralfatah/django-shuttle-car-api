@@ -53,11 +53,7 @@ class TripsController(View):
     def getTrips(request):
         if request.method == 'GET':
             try:
-                token = request.token
-                responseBlackListToken = BlacklistToken.check_and_handle_blacklisted_token(token)
-                if responseBlackListToken:
-                    return responseBlackListToken
-    
+                
                 page = int(request.GET.get('page', 1))
                 limit = int(request.GET.get('limit', 10))
                 offset = (page - 1) * limit

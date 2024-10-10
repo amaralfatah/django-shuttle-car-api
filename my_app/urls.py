@@ -61,7 +61,7 @@ urlpatterns = [
     path('api/pickUpPoint/update/<str:uuid>', PickUpPointController.updatePickupPointByUuid, name='updatePickUpPoint'),
     path('api/pickUpPoint/delete/<str:uuid>', PickUpPointController.deletePickUpPointByUuid, name='deletePickUpPoint'),
 
-        # vehicleRider
+    # vehicleRider
     path('api/vehiclesRider/add', VehicleRiderController.addVehicleRider, name='addVehicleRider'),
     path('api/vehiclesRider', VehicleRiderController.getVehicleRider, name='getVehicleRider'),
     path('api/vehiclesRider/update/<str:uuid>', VehicleRiderController.updateVehiclesRiderByUuid, name='updateVehicleRider'),
