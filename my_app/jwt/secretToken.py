@@ -23,7 +23,7 @@ class JWTAuth:
         payload.update({
             'iat': time.time(),
             'jti': str(uuid.uuid4()),      
-            'exp': time.time() + exp_duration # time exp token
+            # 'exp': time.time() + exp_duration # time exp token
         })
         return jwt.encode(payload, self.secret, algorithm='HS256')
 
