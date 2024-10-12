@@ -66,7 +66,6 @@ class TripsController(View):
                 with connection.cursor() as cursor:
                     cursor.execute(f"""
                         SELECT 
-                            t.id AS trip_id,
                             t.uuid AS trip_uuid,
                             t.date, 
                             t.origin_name, 
@@ -100,7 +99,8 @@ class TripsController(View):
                             pp.latitude AS pickup_latitude,
                             pp.longitude AS pickup_longitude,
                         
-                            dr.vehicles_rider_uuid AS destination_rider_vehicle_uuid
+                            dr.uuid AS destination_rider_vehicle_uuid,
+                            vr.uuid AS vehicles_rider_uuid  
                         FROM 
                             (SELECT * FROM trips ORDER BY id ASC LIMIT {limit} OFFSET {offset}) t
                         LEFT JOIN 
@@ -144,32 +144,35 @@ class TripsController(View):
                                 'pickup_points': []
                             }
     
-                
                         if row['destination_rider_vehicle_uuid']:
-                            if not any(vehicle['vehicles']['uuid'] == row['vehicle_uuid'] for vehicle in current_trip['destination_rider']):
+                            # Mengecek apakah destination_rider_uuid sudah ada di current_trip['destination_rider']
+                            if not any(vehicle['destination_rider_uuid'] == row['destination_rider_vehicle_uuid'] for vehicle in current_trip['destination_rider']):
                                 current_trip['destination_rider'].append({
                                     'destination_rider_uuid': row['destination_rider_vehicle_uuid'], 
-                                    'vehicles': {
-                                        'uuid': row['vehicle_uuid'],
-                                        'name': row['vehicle_name'],
-                                        'type': row['vehicle_type'],
-                                        'plate': row['vehicle_plate'],
-                                        'latitude': row['vehicle_latitude'],
-                                        'longitude': row['vehicle_longitude'],
-                                        'last_seen': row['vehicle_last_seen'],
-                                        'status': row['vehicle_status'],
-                                        'driver': {
-                                            'uuid': row['driver_uuid'],
-                                            'nik': row['driver_nik'],
-                                            'name': row['driver_name'],
-                                            'email': row['driver_email'],
-                                            'birth_date': row['driver_birth_date'],
-                                            'role': row['driver_role'],
-                                            'photo': row['driver_photo'],
+                                    'vehicles_rider': {  
+                                        'vehicle_rider_uuid': row['vehicles_rider_uuid'],
+                                        'vehicles': {
+                                            'uuid': row['vehicle_uuid'],
+                                            'name': row['vehicle_name'],
+                                            'type': row['vehicle_type'],
+                                            'plate': row['vehicle_plate'],
+                                            'latitude': row['vehicle_latitude'],
+                                            'longitude': row['vehicle_longitude'],
+                                            'last_seen': row['vehicle_last_seen'],
+                                            'status': row['vehicle_status'],
+                                            'driver': {
+                                                'uuid': row['driver_uuid'],
+                                                'nik': row['driver_nik'],
+                                                'name': row['driver_name'],
+                                                'email': row['driver_email'],
+                                                'birth_date': row['driver_birth_date'],
+                                                'role': row['driver_role'],
+                                                'photo': row['driver_photo'],
+                                            }
                                         }
                                     }
                                 })
-    
+
                         # Menangani pickup_points
                         if row['pickup_uuid']:
                             if not any(pickup['uuid'] == row['pickup_uuid'] for pickup in current_trip['pickup_points']):
@@ -207,7 +210,6 @@ class TripsController(View):
     
         # Jika metode request bukan GET
         return JsonResponse({'status': 405, 'message': 'Invalid request method'}, status=405)
-
 
 
     @jwtRequired

@@ -11,6 +11,8 @@ from .helper.sendEmail import SendEmail
 from .controller.forgotPassword import ForgotPassword
 from .helper.uploadPhoto import readImage
 
+
+
 urlpatterns = [
     path('api/status', Response.status, name='status'),
 

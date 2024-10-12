@@ -158,49 +158,85 @@ class VehicleRiderController(View):
     @csrf_exempt
     def updateVehiclesRiderByUuid(request, uuid):
         if request.method == 'PUT':
-            try:
-                token = request.token
+            try:    
+                token = request.token    
     
                 responseBlackListToken = BlacklistToken.check_and_handle_blacklisted_token(token)
-                if responseBlackListToken:
-                    return responseBlackListToken
+                if responseBlackListToken:    
+                    return responseBlackListToken    
+     
+                data = json.loads(request.body.decode('utf-8'))    
     
-                data = json.loads(request.body.decode('utf-8'))
-                users_uuid = data.get('users_uuid')
-                vehicles_uuid = data.get('vehicles_uuid')
+                vehicle_data = data.get('vehicles', {})    
+                user_data = vehicle_data.get('users', {})    
     
-                if users_uuid is None or vehicles_uuid is None:
+                vehicle_uuid = vehicle_data.get('uuid')
+                user_uuid = user_data.get('uuid')    
+    
+                if not vehicle_uuid or not user_uuid:
                     return JsonResponse({
                         'status': 400,
-                        'message': 'users_id and vehicles_id are required.'
-                    }, status=400)
+                        'message': 'Vehicle UUID and User UUID are required.'
+                    }, status=400)    
     
                 with connection.cursor() as cursor:
                     cursor.execute('''
-                        UPDATE vehicles_rider
-                        SET users_uuid = %s, vehicles_uuid = %s
+                        UPDATE vehicles
+                        SET name = %s, type = %s, plate = %s, capacity = %s, latitude = %s, longitude = %s, last_seen = %s, status = %s
                         WHERE uuid = %s
-                    ''', [users_uuid, vehicles_uuid, uuid])
+                    ''', [
+                        vehicle_data.get('name'),
+                        vehicle_data.get('type'),
+                        vehicle_data.get('plate'),
+                        vehicle_data.get('capacity'),
+                        vehicle_data.get('latitude'),
+                        vehicle_data.get('longitude'),
+                        vehicle_data.get('last_seen'),
+                        vehicle_data.get('status'),
+                            vehicle_uuid
+                    ])    
+    
+                    cursor.execute('''
+                        UPDATE users
+                        SET name = %s, email = %s, phone = %s, gender = %s, photo = %s, role = %s
+                        WHERE uuid = %s
+                    ''', [
+                        user_data.get('name'),
+                        user_data.get('email'),
+                        user_data.get('phone'),
+                        user_data.get('gender'),
+                        user_data.get('photo'),
+                        user_data.get('role'),
+                            user_uuid
+                    ])    
+    
+                    cursor.execute('''
+                        UPDATE vehicles_rider
+                        SET vehicles_uuid = %s, users_uuid = %s
+                        WHERE uuid = %s    
+                    ''', [vehicle_uuid, user_uuid, uuid])    
     
                     if cursor.rowcount == 0:
                         return JsonResponse({
                             'status': 404,
-                            'message': 'Vehicle rider not found.'
-                        }, status=404)
+                            'message':     'Vehicle rider not found.'
+                        }, status=404)    
     
                 return JsonResponse({
                     'status': 200,
-                    'message': 'Vehicle rider updated successfully'
-                })
+                        'message': 'Vehicle rider updated successfully'
+                })    
     
             except Exception as e:
                 response = {
                     'message': 'Error updating vehicle rider',
                     'error': str(e)
-                }
-                return JsonResponse(response, status=400)
+                }    
+                return JsonResponse(response, status=400)    
     
         return JsonResponse({'message': 'Invalid request method'}, status=405)
+
+
 
 
     #delete vehicles

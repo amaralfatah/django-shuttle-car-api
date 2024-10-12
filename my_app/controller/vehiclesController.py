@@ -79,7 +79,6 @@ class VehiclesController(View):
                 last_seen = datetime.now().isoformat()
                 status = data.get('status')
     
-
                 with connection.cursor() as cursor:
                     cursor.execute('''
                         UPDATE vehicles
