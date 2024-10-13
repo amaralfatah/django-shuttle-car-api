@@ -66,6 +66,7 @@ urlpatterns = [
     # vehicleRider
     path('api/vehiclesRider/add', VehicleRiderController.addVehicleRider, name='addVehicleRider'),
     path('api/vehiclesRider', VehicleRiderController.getVehicleRider, name='getVehicleRider'),
+    path('api/vehiclesRiderByUuidUser', VehicleRiderController.getVehicleRiderByUserUuid, name='getVehicleRiderByUuidUser'),
     path('api/vehiclesRider/update/<str:uuid>', VehicleRiderController.updateVehiclesRiderByUuid, name='updateVehicleRider'),
     path('api/vehiclesRider/delete/<str:uuid>', VehicleRiderController.deleteVehiclesRiderByUuid, name='deleteVehicleRider'),
 

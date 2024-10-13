@@ -81,12 +81,22 @@ class VehicleRiderController(View):
                     cursor.execute('''
                         SELECT 
                             vr.uuid AS vehicle_rider_uuid,
-                            v.uuid AS vehicle_uuid,  v.name AS vehicle_name, v.type AS vehicle_type, v.plate AS vehicle_plate, 
-                            v.capacity AS vehicle_capacity, v.latitude AS vehicle_latitude, 
-                            v.longitude AS vehicle_longitude, v.last_seen AS vehicle_last_seen, 
+                            v.uuid AS vehicle_uuid,  
+                            v.name AS vehicle_name, 
+                            v.type AS vehicle_type, 
+                            v.plate AS vehicle_plate, 
+                            v.capacity AS vehicle_capacity, 
+                            v.latitude AS vehicle_latitude, 
+                            v.longitude AS vehicle_longitude, 
+                            v.last_seen AS vehicle_last_seen, 
                             v.status AS vehicle_status, 
-                            u.uuid AS user_uuid, u.name AS user_name, u.email AS user_email, 
-                            u.phone AS user_phone, u.gender AS user_gender, u.photo AS user_photo, u.role AS role_user
+                            u.uuid AS user_uuid, 
+                            u.name AS user_name, 
+                            u.email AS user_email, 
+                            u.phone AS user_phone, 
+                            u.gender AS user_gender, 
+                            u.photo AS user_photo, 
+                            u.role AS role_user
                         FROM vehicles_rider vr
                         JOIN vehicles v ON vr.vehicles_uuid = v.uuid
                         JOIN users u ON vr.users_uuid = u.uuid
@@ -98,10 +108,7 @@ class VehicleRiderController(View):
                     rows = cursor.fetchall()
     
                     if not rows:
-                        return JsonResponse({
-                            'status': 404,
-                            'message': 'No data found'
-                        }, status=404)
+                        return JsonResponse({'status': 404, 'message': 'No data found'}, status=404)
                     count = len(rows)
     
                     # Struktur JSON untuk semua data
@@ -111,25 +118,24 @@ class VehicleRiderController(View):
                             "uuid": row[0],  # vehicle_rider_uuid
                             "vehicles": {
                                 "uuid": row[1],
-                                "name": row[2],  
-                                "type": row[3],  
-                                "plate": row[4],  
-                                "capacity": row[5],  
-                                "latitude": str(row[6]),  
-                                "longitude": str(row[7]),  
-                                "last_seen": row[8],  
+                                "name": row[2],
+                                "type": row[3],
+                                "plate": row[4],
+                                "capacity": row[5],
+                                "latitude": str(row[6]),
+                                "longitude": str(row[7]),
+                                "last_seen": row[8],
                                 "status": row[9],
-                            "users": {
-                                "uuid": row[10], 
-                                "name": row[11],  
-                                "email": row[12],  
-                                "phone": row[13],  
-                                "gender": row[14],  
-                                "photo": row[15],
-                                "role": row[16]  
-                            } # vehicle_status
                             },
-                          
+                            "users": {
+                                "uuid": row[10],
+                                "name": row[11],
+                                "email": row[12],
+                                "phone": row[13],
+                                "gender": row[14],
+                                "photo": row[15],
+                                "role": row[16],
+                            }
                         })
     
                     # Hitung total data
@@ -153,6 +159,118 @@ class VehicleRiderController(View):
             'message': 'Invalid request method',
             'status': 405
         }, status=405)
+    
+
+    @jwtRequired
+    @csrf_exempt
+    def getVehicleRiderByUserUuid(request):
+        if request.method == 'GET':
+            try:
+                token = request.token
+                uuidUser = request.uuid 
+                print(f"ini uuid user anda ${uuidUser}")
+    
+                responseBlackListToken = BlacklistToken.check_and_handle_blacklisted_token(token)
+                if responseBlackListToken:
+                    return responseBlackListToken
+                
+                if request.role_user == 'user':
+                    return JsonResponse({
+                        'status' : 403,
+                        'message': 'sorry you dont have access'
+                        }, status=403)
+    
+                page = int(request.GET.get('page', 1))
+                limit = int(request.GET.get('limit', 10))  # Set default limit to 10
+                offset = (page - 1) * limit
+    
+                if page <= 0:
+                    return JsonResponse({'status': 404, 'message': 'Page does not exist'}, status=404)
+    
+                with connection.cursor() as cursor:
+                    # Kueri untuk mendapatkan data berdasarkan uuid_user
+                    cursor.execute('''
+                        SELECT 
+                            vr.uuid AS vehicle_rider_uuid,
+                            v.uuid AS vehicle_uuid,  
+                            v.name AS vehicle_name, 
+                            v.type AS vehicle_type, 
+                            v.plate AS vehicle_plate, 
+                            v.capacity AS vehicle_capacity, 
+                            v.latitude AS vehicle_latitude, 
+                            v.longitude AS vehicle_longitude, 
+                            v.last_seen AS vehicle_last_seen, 
+                            v.status AS vehicle_status, 
+                            u.uuid AS user_uuid, 
+                            u.name AS user_name, 
+                            u.email AS user_email, 
+                            u.phone AS user_phone, 
+                            u.gender AS user_gender, 
+                            u.photo AS user_photo, 
+                            u.role AS role_user
+                        FROM vehicles_rider vr
+                        JOIN vehicles v ON vr.vehicles_uuid = v.uuid
+                        JOIN users u ON vr.users_uuid = u.uuid
+                        WHERE u.uuid = %s 
+                        ORDER BY vr.uuid ASC
+                        LIMIT %s OFFSET %s
+                    ''', [uuidUser, limit, offset])
+    
+                    rows = cursor.fetchall()
+    
+                    if not rows:
+                        return JsonResponse({'status': 404, 'message': 'No data found'}, status=404)
+    
+                    data_list = []
+                    for row in rows:
+                        data_list.append({
+                            "uuid": row[0],  
+                            "vehicles": {
+                                "uuid": row[1],
+                                "name": row[2],
+                                "type": row[3],
+                                "plate": row[4],
+                                "capacity": row[5],
+                                "latitude": str(row[6]),
+                                "longitude": str(row[7]),
+                                "last_seen": row[8],
+                                "status": row[9],
+                            },
+                            "users": {
+                                "uuid": row[10],
+                                "name": row[11],
+                                "email": row[12],
+                                "phone": row[13],
+                                "gender": row[14],
+                                "photo": row[15],
+                                "role": row[16],
+                            }
+                        })
+    
+                    # Hitung total data
+                    cursor.execute('SELECT COUNT(*) FROM vehicles_rider WHERE users_uuid = %s', [uuidUser])
+                    total_count = cursor.fetchone()[0]
+    
+                return JsonResponse({
+                    'status': 200,
+                    'message': 'succes',
+                    'count': len(data_list),
+                    'totalCount': total_count,
+                    'data': data_list
+                })
+    
+            except Exception as e:
+                return JsonResponse({
+                    'message': 'Error fetching vehicle and user data',
+                    'error': str(e)
+                }, status=400)
+    
+        return JsonResponse({
+            'message': 'Invalid request method',
+            'status': 405
+        }, status=405)
+    
+
 
     @jwtRequired
     @csrf_exempt
@@ -164,15 +282,18 @@ class VehicleRiderController(View):
                 responseBlackListToken = BlacklistToken.check_and_handle_blacklisted_token(token)
                 if responseBlackListToken:    
                     return responseBlackListToken    
-     
+    
                 data = json.loads(request.body.decode('utf-8'))    
     
-                vehicle_data = data.get('vehicles', {})    
-                user_data = vehicle_data.get('users', {})    
+                # Memperbaiki cara mengambil user_data
+                vehicle_data = data.get('vehicles', {})
+                user_data = data.get('users', {})    
     
+                # Ambil UUID dari objek yang benar
                 vehicle_uuid = vehicle_data.get('uuid')
                 user_uuid = user_data.get('uuid')    
     
+                # Validasi UUID
                 if not vehicle_uuid or not user_uuid:
                     return JsonResponse({
                         'status': 400,
@@ -193,21 +314,16 @@ class VehicleRiderController(View):
                         vehicle_data.get('longitude'),
                         vehicle_data.get('last_seen'),
                         vehicle_data.get('status'),
-                            vehicle_uuid
+                        vehicle_uuid
                     ])    
     
                     cursor.execute('''
                         UPDATE users
-                        SET name = %s, email = %s, phone = %s, gender = %s, photo = %s, role = %s
+                        SET role = %s
                         WHERE uuid = %s
                     ''', [
-                        user_data.get('name'),
-                        user_data.get('email'),
-                        user_data.get('phone'),
-                        user_data.get('gender'),
-                        user_data.get('photo'),
                         user_data.get('role'),
-                            user_uuid
+                        user_uuid
                     ])    
     
                     cursor.execute('''
@@ -219,12 +335,12 @@ class VehicleRiderController(View):
                     if cursor.rowcount == 0:
                         return JsonResponse({
                             'status': 404,
-                            'message':     'Vehicle rider not found.'
+                            'message': 'Vehicle rider not found.'
                         }, status=404)    
     
                 return JsonResponse({
                     'status': 200,
-                        'message': 'Vehicle rider updated successfully'
+                    'message': 'Vehicle rider updated successfully'
                 })    
     
             except Exception as e:
@@ -235,9 +351,6 @@ class VehicleRiderController(View):
                 return JsonResponse(response, status=400)    
     
         return JsonResponse({'message': 'Invalid request method'}, status=405)
-
-
-
 
     #delete vehicles
     @jwtRequired
