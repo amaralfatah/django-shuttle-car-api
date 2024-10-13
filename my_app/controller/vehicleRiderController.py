@@ -125,16 +125,17 @@ class VehicleRiderController(View):
                                 "longitude": str(row[7]),
                                 "last_seen": row[8],
                                 "status": row[9],
+                                "users": {
+                                    "uuid": row[10],
+                                    "name": row[11],
+                                    "email": row[12],
+                                    "phone": row[13],
+                                    "gender": row[14],
+                                    "photo": row[15],
+                                    "role": row[16],
+                             }
                             },
-                            "users": {
-                                "uuid": row[10],
-                                "name": row[11],
-                                "email": row[12],
-                                "phone": row[13],
-                                "gender": row[14],
-                                "photo": row[15],
-                                "role": row[16],
-                            }
+                         
                         })
     
                     cursor.execute('SELECT COUNT(*) FROM vehicles_rider')
@@ -233,16 +234,17 @@ class VehicleRiderController(View):
                                 "longitude": str(row[7]),
                                 "last_seen": row[8],
                                 "status": row[9],
-                            },
-                            "users": {
-                                "uuid": row[10],
-                                "name": row[11],
-                                "email": row[12],
-                                "phone": row[13],
-                                "gender": row[14],
-                                "photo": row[15],
-                                "role": row[16],
+                                "users": {
+                                    "uuid": row[10],
+                                    "name": row[11],
+                                    "email": row[12],
+                                    "phone": row[13],
+                                    "gender": row[14],
+                                    "photo": row[15],
+                                    "role": row[16],
                             }
+                            },
+                            
                         })
     
                     # Hitung total data
