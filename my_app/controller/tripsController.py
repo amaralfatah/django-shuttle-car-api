@@ -211,7 +211,6 @@ class TripsController(View):
         # Jika metode request bukan GET
         return JsonResponse({'status': 405, 'message': 'Invalid request method'}, status=405)
 
-
     @staticmethod
     @csrf_exempt
     def getTripByUuid(request, uuid):
@@ -275,7 +274,7 @@ class TripsController(View):
                         LEFT JOIN 
                             pickup_point pp ON t.uuid = pp.trips_uuid
                         WHERE 
-                            t.uuid = '{uuid}'  -- Memfilter berdasarkan UUID trip
+                            t.uuid = '{uuid}'
                     """)
     
                     columns = [col[0] for col in cursor.description]
@@ -360,9 +359,6 @@ class TripsController(View):
     
         # Jika metode request bukan GET
         return JsonResponse({'status': 405, 'message': 'Invalid request method'}, status=405)
-
-    
-    
 
     #delete trips
     @jwtRequired
