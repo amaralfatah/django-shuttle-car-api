@@ -70,14 +70,13 @@ class VehicleRiderController(View):
                     return responseBlackListToken
     
                 page = int(request.GET.get('page', 1))
-                limit = int(request.GET.get('limit', 10))  # Set default limit to 10
+                limit = int(request.GET.get('limit', 10))  
                 offset = (page - 1) * limit
     
                 if page <= 0:
                     return JsonResponse({'status': 404, 'message': 'Page does not exist'}, status=404)
     
                 with connection.cursor() as cursor:
-                    # Query untuk mendapatkan data dari vehicles_rider, vehicles, dan users
                     cursor.execute('''
                         SELECT 
                             vr.uuid AS vehicle_rider_uuid,
@@ -115,7 +114,7 @@ class VehicleRiderController(View):
                     data_list = []
                     for row in rows:
                         data_list.append({
-                            "uuid": row[0],  # vehicle_rider_uuid
+                            "uuid": row[0],  
                             "vehicles": {
                                 "uuid": row[1],
                                 "name": row[2],
@@ -138,7 +137,6 @@ class VehicleRiderController(View):
                             }
                         })
     
-                    # Hitung total data
                     cursor.execute('SELECT COUNT(*) FROM vehicles_rider')
                     total_count = cursor.fetchone()[0]
     

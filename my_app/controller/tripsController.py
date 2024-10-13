@@ -212,18 +212,18 @@ class TripsController(View):
         return JsonResponse({'status': 405, 'message': 'Invalid request method'}, status=405)
 
 
-    @jwtRequired
     @staticmethod
     @csrf_exempt
     def getTripByUuid(request, uuid):
         if request.method == 'GET':
             try:
-                token = request.token
-                
-                responseBlackListToken = BlacklistToken.check_and_handle_blacklisted_token(token)
-                if responseBlackListToken:
-                    return responseBlackListToken
-                
+                # Mengambil UUID dari parameter URL
+                if not uuid:
+                    return JsonResponse({'status': 400, 'message': 'UUID is required'}, status=400)
+    
+                trips = []
+                current_trip = None
+    
                 with connection.cursor() as cursor:
                     cursor.execute(f"""
                         SELECT 
@@ -254,12 +254,14 @@ class TripsController(View):
                             u.role AS driver_role,
                             u.photo AS driver_photo, 
                         
+                            pp.id AS pickup_id,
                             pp.uuid AS pickup_uuid,
                             pp.name_location AS pickup_name,
                             pp.latitude AS pickup_latitude,
                             pp.longitude AS pickup_longitude,
                         
-                            dr.vehicles_rider_uuid AS destination_rider_vehicle_uuid
+                            dr.uuid AS destination_rider_vehicle_uuid,
+                            vr.uuid AS vehicles_rider_uuid  
                         FROM 
                             trips t
                         LEFT JOIN 
@@ -273,21 +275,20 @@ class TripsController(View):
                         LEFT JOIN 
                             pickup_point pp ON t.uuid = pp.trips_uuid
                         WHERE 
-                            t.uuid = '{uuid}'
-                        ORDER BY 
-                            t.uuid ASC, pp.uuid ASC  
-                    """,)
+                            t.uuid = '{uuid}'  -- Memfilter berdasarkan UUID trip
+                    """)
     
-                  
                     columns = [col[0] for col in cursor.description]
-                    rows = [dict(zip(columns, row)) for row in cursor.fetchall()]
-    
-           
-                    trip = None
+                    rows = cursor.fetchall()
     
                     for row in rows:
-                        if trip is None: 
-                            trip = {
+                        row = dict(zip(columns, row))
+    
+                        if current_trip is None or row['trip_uuid'] != current_trip['uuid']:
+                            if current_trip:
+                                trips.append(current_trip)
+    
+                            current_trip = {
                                 'uuid': row['trip_uuid'],
                                 'date': row['date'],
                                 'origin_name': row['origin_name'],
@@ -301,65 +302,64 @@ class TripsController(View):
                                 'pickup_points': []
                             }
     
-
-                        if row['destination_rider_vehicle_uuid'] and row['trip_uuid'] == trip['uuid']:
-                            if not any(vehicle['vehicles']['uuid'] == row['vehicle_uuid'] for vehicle in trip['destination_rider']):
-                                trip['destination_rider'].append({
+                        if row['destination_rider_vehicle_uuid']:
+                            if not any(vehicle['destination_rider_uuid'] == row['destination_rider_vehicle_uuid'] for vehicle in current_trip['destination_rider']):
+                                current_trip['destination_rider'].append({
                                     'destination_rider_uuid': row['destination_rider_vehicle_uuid'], 
-                                    'vehicles': {
-                                        'uuid': row['vehicle_uuid'],
-                                        'name': row['vehicle_name'],
-                                        'type': row['vehicle_type'],
-                                        'plate': row['vehicle_plate'],
-                                        'latitude': row['vehicle_latitude'],
-                                        'longitude': row['vehicle_longitude'],
-                                        'last_seen': row['vehicle_last_seen'],
-                                        'status': row['vehicle_status'],
-                                        'driver': {
-                                            'uuid': row['driver_uuid'],
-                                            'nik': row['driver_nik'],
-                                            'name': row['driver_name'],
-                                            'email': row['driver_email'],
-                                            'birth_date': row['driver_birth_date'],
-                                            'role': row['driver_role'],
-                                            'photo': row['driver_photo'],
+                                    'vehicles_rider': {  
+                                        'vehicle_rider_uuid': row['vehicles_rider_uuid'],
+                                        'vehicles': {
+                                            'uuid': row['vehicle_uuid'],
+                                            'name': row['vehicle_name'],
+                                            'type': row['vehicle_type'],
+                                            'plate': row['vehicle_plate'],
+                                            'latitude': row['vehicle_latitude'],
+                                            'longitude': row['vehicle_longitude'],
+                                            'last_seen': row['vehicle_last_seen'],
+                                            'status': row['vehicle_status'],
+                                            'driver': {
+                                                'uuid': row['driver_uuid'],
+                                                'nik': row['driver_nik'],
+                                                'name': row['driver_name'],
+                                                'email': row['driver_email'],
+                                                'birth_date': row['driver_birth_date'],
+                                                'role': row['driver_role'],
+                                                'photo': row['driver_photo'],
+                                            }
                                         }
                                     }
                                 })
-                    
-                        # Handle pickup_points
-                        if row['pickup_uuid'] and row['trip_uuid'] == trip['uuid']:
-                            if not any(pickup['uuid'] == row['pickup_uuid'] for pickup in trip['pickup_points']):
-                                trip['pickup_points'].append({
+    
+                        # Menangani pickup_points
+                        if row['pickup_uuid']:
+                            if not any(pickup['uuid'] == row['pickup_uuid'] for pickup in current_trip['pickup_points']):
+                                current_trip['pickup_points'].append({
                                     'uuid': row['pickup_uuid'],
                                     'name_location': row['pickup_name'],
                                     'latitude': row['pickup_latitude'],
                                     'longitude': row['pickup_longitude'],
                                 })
     
-                    #  chek is trips
-                    if trip is None:
-                        return JsonResponse({
-                            'status': 404,
-                            'message': 'Trip not found'
-                        }, status=404)
+                    if current_trip:
+                        trips.append(current_trip)
+    
+                    if not trips:
+                        return JsonResponse({'status': 404, 'message': 'Trip not found'}, status=404)
     
                 return JsonResponse({
                     'status': 200,
-                    'count': 1,
-                    'response': trip
-                    })
-            except Exception as e:
-                response = {
-                    'message': 'Error fetching trip',
-                    'error': str(e)
-                }
-                return JsonResponse(response, status=400)
+                    'count': len(trips),
+                    'response': trips
+                })
     
-        return JsonResponse({
-            'status': 405,
-            'message': 'Invalid request method'
-        }, status=405)
+            except Exception as e:
+                return JsonResponse({
+                    'message': 'Error fetching trips',
+                    'error': str(e)
+                }, status=400)
+    
+        # Jika metode request bukan GET
+        return JsonResponse({'status': 405, 'message': 'Invalid request method'}, status=405)
 
     
     
