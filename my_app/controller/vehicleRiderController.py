@@ -175,7 +175,7 @@ class VehicleRiderController(View):
     
                 if request.role_user == 'user':
                     return JsonResponse({
-                        'status' : 403,
+                        'status': 403,
                         'message': 'sorry you dont have access'
                     }, status=403)
     
@@ -221,22 +221,23 @@ class VehicleRiderController(View):
                             "latitude": str(row[6]),
                             "longitude": str(row[7]),
                             "last_seen": row[8],
-                            "status": row[9],
-                            "users": {
-                                "uuid": row[10],
-                                "name": row[11],
-                                "email": row[12],
-                                "phone": row[13],
-                                "gender": row[14],
-                                "photo": row[15],
-                                "role": row[16],
-                            }
+                            "status": row[9]
                         },
+                        "users": {
+                            "uuid": row[10],
+                            "name": row[11],
+                            "email": row[12],
+                            "phone": row[13],
+                            "gender": row[14],
+                            "photo": row[15],
+                            "role": row[16],
+                        }
                     }
     
                 return JsonResponse({
                     'status': 200,
-                    'message': 'success',
+                    'count': 1,
+                    'totalCount': 1,
                     'data': data
                 })
     
@@ -250,9 +251,8 @@ class VehicleRiderController(View):
             'message': 'Invalid request method',
             'status': 405
         }, status=405)
-
     
-
+    
 
     @jwtRequired
     @csrf_exempt

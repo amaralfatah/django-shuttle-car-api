@@ -28,8 +28,8 @@ DEBUG = True
 ALLOWED_HOSTS = [
     '127.0.0.1',
     'localhost',
-    '1bf3-36-73-187-168.ngrok-free.app',
     '10.0.2.2',
+    '4c42-36-73-181-20.ngrok-free.app'
 ]
 
 # cors
@@ -37,9 +37,10 @@ CORS_ALLOWED_ORIGINS = [
     'http://localhost:3000', 
     'http://127.0.0.1:3000',
     'http://10.0.2.2:8000',
-    'http://127.0.0.1:8000', 
-    'https://1bf3-36-73-187-168.ngrok-free.app',
+    'http://127.0.0.1:8000',
+    'https://4c42-36-73-181-20.ngrok-free.app', 
     'http://127.0.0.1:7070'
+ 
 ]
 
 CORS_ALLOW_CREDENTIALS = True 
