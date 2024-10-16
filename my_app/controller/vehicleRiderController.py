@@ -9,7 +9,6 @@ from my_app.jwt.middleware import jwtRequired
 from my_app.helper.generateUuid import Uuid
 from my_app.jwt.blacklist_token import BlacklistToken 
 
-
 @method_decorator(csrf_exempt, name='dispatch')
 class VehicleRiderController(View):
     @jwtRequired
@@ -57,7 +56,6 @@ class VehicleRiderController(View):
         return JsonResponse({'message': 'Invalid request method'}, status=405)
 
     
-
     @jwtRequired
     @csrf_exempt
     def getVehicleRider(request):
@@ -251,7 +249,6 @@ class VehicleRiderController(View):
             'message': 'Invalid request method',
             'status': 405
         }, status=405)
-    
     
 
     @jwtRequired
