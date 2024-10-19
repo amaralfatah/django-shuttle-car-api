@@ -310,8 +310,6 @@ class UserController(View):
      
                  if photo_file:
                      photo_to_save = save_photo(photo_file)
-                     if photo_to_save is None:
-                         return JsonResponse({'error': 'Failed to save photo'}, status=400)
                  else:
                      photo_to_save = None
      

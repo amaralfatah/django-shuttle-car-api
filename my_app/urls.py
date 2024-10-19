@@ -76,7 +76,6 @@ urlpatterns = [
     path('api/destinationRider/update/<str:uuid>', DestinationRiderController.updateDestinationRiderByUuid, name='updateDestinationRider'),
     path('api/destinationRider/delete/<str:uuid>', DestinationRiderController.deleteDestinationRiderByUuid, name='deleteDestinationRider'),
 
-    
     # send email
     path('api/sendEmail', SendEmail.sendEmail, name='sendEmail'),
 

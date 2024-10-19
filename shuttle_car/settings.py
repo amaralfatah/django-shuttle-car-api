@@ -29,7 +29,8 @@ ALLOWED_HOSTS = [
     '127.0.0.1',
     'localhost',
     '10.0.2.2',
-    '4c42-36-73-181-20.ngrok-free.app'
+    '4c42-36-73-181-20.ngrok-free.app',
+    'localhost:36515'
 ]
 
 # cors
@@ -39,7 +40,8 @@ CORS_ALLOWED_ORIGINS = [
     'http://10.0.2.2:8000',
     'http://127.0.0.1:8000',
     'https://4c42-36-73-181-20.ngrok-free.app', 
-    'http://127.0.0.1:7070'
+    'http://127.0.0.1:7070',
+    'http://localhost:36515'
  
 ]
 
@@ -52,9 +54,12 @@ CORS_ALLOW_HEADERS = [
     'x-csrftoken',
 ]
 
+    # 'my_app',
 # Application definition
 INSTALLED_APPS = [
-    'my_app',
+    'daphne',
+    'channels',
+    'my_app.apps.MyAppConfig',
     'shuttle_car',
     'django.contrib.admin',
     'django.contrib.auth',
@@ -80,15 +85,34 @@ REST_FRAMEWORK = {
 }
 
 MIDDLEWARE = [
-    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
-    'django.middleware.clickjacking.XFrameOptionsMiddleware'
+    'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+
+# dengan channel redis 
+# ASGI_APPLICATION = 'shuttle_car.asgi.application' 
+# CHANNEL_LAYERS = {
+#     'default': {
+#         'BACKEND': 'channels_redis.core.RedisChannelLayer',
+#         'CONFIG': {
+#             "hosts": [("127.0.0.1", 6379)],
+#         },
+#     },
+# }
+# channels biasa
+ASGI_APPLICATION = 'shuttle_car.asgi.application'
+
+CHANNEL_LAYERS = {
+    'default': {
+        'BACKEND': 'channels.layers.InMemoryChannelLayer',
+    },
+}
+
 
 ROOT_URLCONF = 'shuttle_car.urls'
 

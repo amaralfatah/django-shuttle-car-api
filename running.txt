@@ -1,0 +1,5 @@
+//all untuk semua socket dan http
+
+python3 -m daphne -p 8000 shuttle_car.asgi:application
+
+ws://localhost:8000/ws/tripByUuid/b508d441-6c75-4d5e-a574-16806612c615
