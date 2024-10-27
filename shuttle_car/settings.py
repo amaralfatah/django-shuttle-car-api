@@ -28,7 +28,7 @@ DEBUG = True
 ALLOWED_HOSTS = [
     '127.0.0.1',
     'localhost',
-    '1bf3-36-73-187-168.ngrok-free.app',
+    '2b92-61-5-61-229.ngrok-free.app',
     '10.0.2.2',
 ]
 
@@ -122,7 +122,7 @@ DATABASES = {
         'ENGINE': 'mysql.connector.django',
         'NAME': 'shuttle_car',  
         'USER': 'root',      
-        'PASSWORD': '5431sabi',   
+        'PASSWORD': '',   
         'HOST': 'localhost',   
         'PORT': '3306',           
     },
