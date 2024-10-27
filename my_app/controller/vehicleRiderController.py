@@ -9,7 +9,6 @@ from my_app.jwt.middleware import jwtRequired
 from my_app.helper.generateUuid import Uuid
 from my_app.jwt.blacklist_token import BlacklistToken 
 
-
 @method_decorator(csrf_exempt, name='dispatch')
 class VehicleRiderController(View):
     @jwtRequired
@@ -57,7 +56,6 @@ class VehicleRiderController(View):
         return JsonResponse({'message': 'Invalid request method'}, status=405)
 
     
-
     @jwtRequired
     @csrf_exempt
     def getVehicleRider(request):
@@ -167,27 +165,19 @@ class VehicleRiderController(View):
             try:
                 token = request.token
                 uuidUser = request.uuid 
-                print(f"ini uuid user anda ${uuidUser}")
+                print(f"ini uuid user anda {uuidUser}")
     
                 responseBlackListToken = BlacklistToken.check_and_handle_blacklisted_token(token)
                 if responseBlackListToken:
                     return responseBlackListToken
-                
+    
                 if request.role_user == 'user':
                     return JsonResponse({
-                        'status' : 403,
+                        'status': 403,
                         'message': 'sorry you dont have access'
-                        }, status=403)
-    
-                page = int(request.GET.get('page', 1))
-                limit = int(request.GET.get('limit', 10))  # Set default limit to 10
-                offset = (page - 1) * limit
-    
-                if page <= 0:
-                    return JsonResponse({'status': 404, 'message': 'Page does not exist'}, status=404)
+                    }, status=403)
     
                 with connection.cursor() as cursor:
-                    # Kueri untuk mendapatkan data berdasarkan uuid_user
                     cursor.execute('''
                         SELECT 
                             vr.uuid AS vehicle_rider_uuid,
@@ -210,53 +200,43 @@ class VehicleRiderController(View):
                         FROM vehicles_rider vr
                         JOIN vehicles v ON vr.vehicles_uuid = v.uuid
                         JOIN users u ON vr.users_uuid = u.uuid
-                        WHERE u.uuid = %s 
-                        ORDER BY vr.uuid ASC
-                        LIMIT %s OFFSET %s
-                    ''', [uuidUser, limit, offset])
+                        WHERE u.uuid = %s
+                    ''', [uuidUser])
     
-                    rows = cursor.fetchall()
+                    row = cursor.fetchone()
     
-                    if not rows:
+                    if not row:
                         return JsonResponse({'status': 404, 'message': 'No data found'}, status=404)
     
-                    data_list = []
-                    for row in rows:
-                        data_list.append({
-                            "uuid": row[0],  
-                            "vehicles": {
-                                "uuid": row[1],
-                                "name": row[2],
-                                "type": row[3],
-                                "plate": row[4],
-                                "capacity": row[5],
-                                "latitude": str(row[6]),
-                                "longitude": str(row[7]),
-                                "last_seen": row[8],
-                                "status": row[9],
-                                "users": {
-                                    "uuid": row[10],
-                                    "name": row[11],
-                                    "email": row[12],
-                                    "phone": row[13],
-                                    "gender": row[14],
-                                    "photo": row[15],
-                                    "role": row[16],
-                            }
-                            },
-                            
-                        })
-    
-                    # Hitung total data
-                    cursor.execute('SELECT COUNT(*) FROM vehicles_rider WHERE users_uuid = %s', [uuidUser])
-                    total_count = cursor.fetchone()[0]
+                    data = {
+                        "uuid": row[0],  
+                        "vehicles": {
+                            "uuid": row[1],
+                            "name": row[2],
+                            "type": row[3],
+                            "plate": row[4],
+                            "capacity": row[5],
+                            "latitude": str(row[6]),
+                            "longitude": str(row[7]),
+                            "last_seen": row[8],
+                            "status": row[9]
+                        },
+                        "users": {
+                            "uuid": row[10],
+                            "name": row[11],
+                            "email": row[12],
+                            "phone": row[13],
+                            "gender": row[14],
+                            "photo": row[15],
+                            "role": row[16],
+                        }
+                    }
     
                 return JsonResponse({
                     'status': 200,
-                    'message': 'succes',
-                    'count': len(data_list),
-                    'totalCount': total_count,
-                    'data': data_list
+                    'count': 1,
+                    'totalCount': 1,
+                    'data': data
                 })
     
             except Exception as e:
@@ -270,7 +250,6 @@ class VehicleRiderController(View):
             'status': 405
         }, status=405)
     
-
 
     @jwtRequired
     @csrf_exempt

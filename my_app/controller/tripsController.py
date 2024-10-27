@@ -7,6 +7,9 @@ from datetime import datetime
 from my_app.jwt.middleware import jwtRequired
 from my_app.helper.generateUuid import Uuid
 from my_app.jwt.blacklist_token import BlacklistToken 
+from channels.layers import get_channel_layer
+from asgiref.sync import async_to_sync
+
 
 class TripsController(View):
     @jwtRequired
@@ -344,6 +347,20 @@ class TripsController(View):
     
                     if not trips:
                         return JsonResponse({'status': 404, 'message': 'Trip not found'}, status=404)
+                    
+                channel_layer = get_channel_layer()
+                async_to_sync(channel_layer.group_send)(
+                    f'trip_{uuid}', 
+                    {
+                        'type': 'receive_trip_get_update',  
+                        'data': {  
+                            'status': 200,
+                            'count': len(trips),
+                            'response': trips
+                             }
+                         }
+                     )
+
     
                 return JsonResponse({
                     'status': 200,

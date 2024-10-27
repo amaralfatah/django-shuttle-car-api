@@ -290,6 +290,12 @@ class UserController(View):
      @csrf_exempt  
      def updateProfile(request):
          if request.method == 'POST':
+             
+             token = request.token
+             responseBlackListToken = BlacklistToken.check_and_handle_blacklisted_token(token)
+             if responseBlackListToken:
+                    return responseBlackListToken
+             
              try:
                  uuidUser = request.uuid 
 
@@ -304,8 +310,6 @@ class UserController(View):
      
                  if photo_file:
                      photo_to_save = save_photo(photo_file)
-                     if photo_to_save is None:
-                         return JsonResponse({'error': 'Failed to save photo'}, status=400)
                  else:
                      photo_to_save = None
      
@@ -338,8 +342,14 @@ class UserController(View):
      @csrf_exempt  
      def updateUserByUuid(request, uuid):
          if request.method == 'POST':
+             
+             token = request.token
+             responseBlackListToken = BlacklistToken.check_and_handle_blacklisted_token(token)
+             if responseBlackListToken:
+                    return responseBlackListToken
+
              try:
-            
+                 nik = request.POST.get('nik', None)
                  name = request.POST.get('name')
                  email = request.POST.get('email')
                  phone = request.POST.get('phone')
@@ -348,28 +358,24 @@ class UserController(View):
                  birth_date = request.POST.get('birth_date')
                  
                  # Mengolah dan menyimpan file foto jika ada
-                 photo_to_save = None
-                 if photo_file:
-                     photo_to_save = save_photo(photo_file)
-                     if photo_to_save is None:
-                         return JsonResponse({'error': 'Failed to save photo'}, status=400)
+                 photo_to_save = save_photo(photo_file)
                  
                  with connection.cursor() as cursor:
                      if photo_to_save:
                           cursor.execute(
                               """UPDATE users 
-                                 SET name = %s, email = %s, phone = %s, gender = %s, 
+                                 SET nik = %s, name = %s, email = %s, phone = %s, gender = %s, 
                                      birth_date = %s, photo = %s 
                                  WHERE  uuid = %s """,
-                                     (name, email, phone, gender, birth_date, photo_to_save, uuid)
+                                     (nik, name, email, phone, gender, birth_date, photo_to_save, uuid)
                     )
                      else:
                          cursor.execute(
                             """ UPDATE users 
-                             SET name = %s, email = %s, phone = %s, gender = %s, 
+                             SET nik = %s, name = %s, email = %s, phone = %s, gender = %s, 
                                  birth_date = %s 
                              WHERE uuid = %s """,
-                          (name, email, phone, gender, birth_date, uuid)
+                          (nik, name, email, phone, gender, birth_date, uuid)
                       )
        
                      updated_rows = cursor.rowcount
